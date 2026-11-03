@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 
-// Common CSS Styles used across both guides
 function getCommonCSS(theme) {
   return `
     :root {
@@ -24,7 +23,6 @@ function getCommonCSS(theme) {
       --danger-bg: #fef2f2;
       --info: #0ea5e9;
       --info-bg: #f0f9ff;
-      --code-bg: #1e293b;
       --radius: 12px;
       --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
       --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -67,7 +65,7 @@ function getCommonCSS(theme) {
       letter-spacing: -0.02em;
     }
     .topbar .brand .badge {
-      background: ${theme.primary};
+      background: var(--primary);
       color: #fff;
       font-size: 0.75rem;
       padding: 3px 8px;
@@ -377,7 +375,7 @@ function getCommonCSS(theme) {
     }
     .mini-fill {
       height: 100%;
-      background: ${theme.primary};
+      background: var(--primary);
       width: 0%;
       transition: width 0.3s;
     }
@@ -395,7 +393,7 @@ function getCommonCSS(theme) {
     }
     .task-item {
       border-bottom: 1px solid var(--border);
-      padding: 20px 0;
+      padding: 24px 0;
       display: flex;
       gap: 16px;
       align-items: flex-start;
@@ -405,7 +403,7 @@ function getCommonCSS(theme) {
       border-bottom: none;
     }
     .task-checkbox-wrapper {
-      padding-top: 2px;
+      padding-top: 4px;
     }
     .task-checkbox {
       width: 22px;
@@ -422,11 +420,11 @@ function getCommonCSS(theme) {
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
     .task-title {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 700;
       color: var(--text-main);
       cursor: pointer;
@@ -439,6 +437,7 @@ function getCommonCSS(theme) {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .tag {
       font-size: 0.75rem;
@@ -466,11 +465,55 @@ function getCommonCSS(theme) {
       border: 1px solid #fecaca;
     }
 
-    .task-desc {
-      color: #475569;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-      line-height: 1.5;
+    /* Structured Explanation Blocks (Pedagogical - No Raw Code) */
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .badge-que-es { background: #e0f2fe; color: #0369a1; }
+    .badge-que-hace { background: #fef3c7; color: #92400e; }
+    .badge-como { background: #e0e7ff; color: #3730a3; }
+    .badge-criterios { background: #dcfce7; color: #166534; }
+
+    .guide-text {
+      font-size: 0.93rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .guide-text strong {
+      color: #0f172a;
+    }
+    .guide-list {
+      padding-left: 20px;
+      font-size: 0.93rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .guide-list li {
+      margin-bottom: 6px;
     }
 
     /* Alerts */
@@ -497,50 +540,6 @@ function getCommonCSS(theme) {
       background: var(--success-bg);
       border: 1px solid #a7f3d0;
       color: #047857;
-    }
-
-    /* Code Blocks */
-    .code-wrapper {
-      margin: 14px 0;
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--code-bg);
-      border: 1px solid #334155;
-    }
-    .code-header {
-      background: #0f172a;
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: monospace;
-      font-size: 0.8rem;
-      color: #94a3b8;
-      border-bottom: 1px solid #334155;
-    }
-    .copy-btn {
-      background: rgba(255,255,255,0.1);
-      border: none;
-      color: #e2e8f0;
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.2s;
-    }
-    .copy-btn:hover {
-      background: rgba(255,255,255,0.2);
-    }
-    pre {
-      padding: 16px;
-      overflow-x: auto;
-      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
-      font-size: 0.85rem;
-      line-height: 1.5;
-      color: #e2e8f0;
     }
 
     /* Tables */
@@ -605,7 +604,7 @@ function getCommonCSS(theme) {
 
     /* Print Styles */
     @media print {
-      .topbar, .toolbar, .copy-btn, .btn-group, .task-checkbox-wrapper {
+      .topbar, .toolbar, .btn-group, .task-checkbox-wrapper {
         display: none !important;
       }
       body {
@@ -631,16 +630,14 @@ function getCommonCSS(theme) {
         box-shadow: none;
         margin-bottom: 20px;
       }
-      pre {
-        background: #f8fafc !important;
-        color: #000 !important;
-        border: 1px solid #ccc;
+      .guide-box {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
       }
     }
   `;
 }
 
-// Common Client-side JavaScript for Interactive TodoList, LocalStorage and Live Stats
 function getCommonJS(storageKey) {
   return `
     document.addEventListener('DOMContentLoaded', () => {
@@ -655,7 +652,7 @@ function getCommonJS(storageKey) {
 
       let currentFilter = 'all';
 
-      // Load saved state
+      // Load saved state from localStorage
       function loadSavedProgress() {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -701,14 +698,14 @@ function getCommonJS(storageKey) {
         const pending = total - completed;
         const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-        // Update Global Stats
+        // Update Global Dashboard
         document.getElementById('statTotal').textContent = total;
         document.getElementById('statCompleted').textContent = completed;
         document.getElementById('statPending').textContent = pending;
         document.getElementById('statPercent').textContent = percentage + '%';
         document.getElementById('globalProgressBar').style.width = percentage + '%';
 
-        // Update Phase Progress
+        // Update Phase Progress Bars
         document.querySelectorAll('.phase-card').forEach(phase => {
           const phaseCbs = phase.querySelectorAll('.task-checkbox');
           const pTotal = phaseCbs.length;
@@ -728,7 +725,7 @@ function getCommonJS(storageKey) {
 
       // Checkbox changes
       checkboxes.forEach(cb => {
-        cb.addEventListener('change', (e) => {
+        cb.addEventListener('change', () => {
           const taskItem = cb.closest('.task-item');
           if (cb.checked) {
             taskItem.classList.add('completed');
@@ -813,18 +810,6 @@ function getCommonJS(storageKey) {
         window.print();
       });
 
-      // Copy Code to Clipboard
-      document.querySelectorAll('.copy-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pre = btn.closest('.code-wrapper').querySelector('pre');
-          navigator.clipboard.writeText(pre.textContent).then(() => {
-            showToast('Código copiado al portapapeles');
-          }).catch(err => {
-            console.error('Error copying text:', err);
-          });
-        });
-      });
-
       // Toast notification helper
       function showToast(msg) {
         if (!toast) return;
@@ -841,5 +826,4 @@ function getCommonJS(storageKey) {
   `;
 }
 
-console.log('Common generator modules initialized successfully.');
 module.exports = { getCommonCSS, getCommonJS };

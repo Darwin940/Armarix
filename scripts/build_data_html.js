@@ -15,7 +15,7 @@ const htmlContent = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guía Técnica de Implementación: Capa de Datos (Data Service) | Armarix</title>
+  <title>Guía de Implementación: Capa de Datos (Data Service) | Armarix</title>
   <style>
     ${getCommonCSS(theme)}
   </style>
@@ -47,26 +47,24 @@ const htmlContent = `<!DOCTYPE html>
     <!-- Hero Header -->
     <section class="hero">
       <div class="hero-meta">
-        <span class="pill">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-7L10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z"></path></svg>
-          Microservicio: Data/
-        </span>
-        <span class="pill">Stack: PHP 8.2+ / Slim 4 / Eloquent ORM / PDO / MySQL 9.7</span>
-        <span class="pill">Contenedor: web_datos (webdatos)</span>
-        <span class="pill">Dominio: Control de Inventarios, Ventas y Envíos (Tienda de Ropa)</span>
+        <span class="pill">Microservicio: Data/</span>
+        <span class="pill">Tecnologías: PHP 8.2+ / Slim 4 / Eloquent ORM / PDO / MySQL 9.7</span>
+        <span class="pill">Contenedor Docker: web_datos (puerto interno 80 / expuesto 8080)</span>
+        <span class="pill">Proyecto: Armarix (Control de Inventarios, Ventas y Envíos - Tienda de Ropa)</span>
       </div>
 
-      <h1>Guía Técnica & Roadmap: Capa de Datos (Data Service)</h1>
+      <h1>Guía Conceptual y Metodológica: Capa de Datos (Data Service)</h1>
       <p>
-        Esta guía interactiva contiene las directrices de arquitectura, modelado relacional y persistencia para el sistema
-        <strong>Armarix</strong>. La capa de datos es responsable exclusiva del acceso atómico a MySQL, orquestación de
-        Stored Procedures para control de stock en ropa, consultas optimizadas con Eloquent ORM y servicio REST interno.
+        Esta guía de estudio y desarrollo describe con precisión conceptual y técnica qué es cada componente,
+        cuál es su responsabilidad y cómo debe ser programado por el estudiante. La capa de datos gestiona
+        de manera exclusiva la persistencia relacional, la integridad de las prendas, el stock por talla y color,
+        las transacciones atómicas de ventas y la georreferenciación de envíos.
       </p>
 
       <!-- Global Progress Dashboard -->
       <div class="progress-dashboard">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-weight:700; font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em;">Progreso de Implementación</span>
+          <span style="font-weight:700; font-size:0.95rem; text-transform:uppercase; letter-spacing:0.05em;">Progreso General del Microservicio</span>
           <span id="statPercent" style="font-weight:800; font-size:1.1rem; color:#34d399;">0%</span>
         </div>
         <div class="progress-bar-container">
@@ -87,7 +85,7 @@ const htmlContent = `<!DOCTYPE html>
           </div>
           <div class="stat-item">
             <div class="stat-num">10% + 20%</div>
-            <div class="stat-label">Ponderación Rúbrica</div>
+            <div class="stat-label">Rúbrica UCR (BD + API)</div>
           </div>
         </div>
       </div>
@@ -99,7 +97,7 @@ const htmlContent = `<!DOCTYPE html>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="taskSearch" placeholder="Buscar tarea, archivo, concepto (ej. PDO, Eloquent, SKU, Stored Procedure)...">
+        <input type="text" id="taskSearch" placeholder="Buscar por concepto, archivo o responsabilidad (ej. PDO, Eloquent, SKU, Stored Procedure)...">
       </div>
       <div class="filter-tabs">
         <button class="filter-btn active" data-filter="all">Todas</button>
@@ -126,58 +124,34 @@ const htmlContent = `<!DOCTYPE html>
     <section id="arquitectura" class="section-card">
       <h2 class="section-title">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-        1. Rol Arquitectónico de la Capa de Datos en Armarix
+        1. Rol y Principios de la Capa de Datos
       </h2>
-      <p style="margin-bottom:16px;">
-        La capa <strong>Data</strong> representa el nivel de persistencia desacoplado de la solución.
-        En una arquitectura multicapa distribuida y contenerizada como la exigida por la Universidad de Costa Rica (UCR),
-        la capa de datos <strong>nunca debe exponerse directamente al cliente web ni a la aplicación móvil</strong>.
-        Solo atiende peticiones REST originadas por el microservicio <code>Business</code> (web_negocio:9090) a través de la red interna de Docker.
+      <p style="margin-bottom:14px;">
+        En una arquitectura multicapa desacoplada orientada a microservicios, la capa <strong>Data</strong>
+        es el único servicio con autorización y capacidad técnica para comunicarse directamente con el motor MySQL.
+        No se comunica con el navegador del usuario final ni con el dispositivo móvil: únicamente responde peticiones
+        provenientes de la capa de Negocio (<code>Business</code>) a través de la red interna privada de Docker.
       </p>
 
       <div class="alert alert-info">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
         <div>
-          <strong>Regla de Aislamiento y Seguridad:</strong>
-          La capa de Datos <em>no valida tokens JWT ni maneja sesiones</em>; su único compromiso es la integridad referencial,
-          la ejecución de Stored Procedures atómicos (como el descuento de inventario por talla y color en ventas) y la respuesta JSON estandarizada.
+          <strong>Principio de Responsabilidad Única:</strong>
+          La capa de Datos <em>no valida tokens JWT, no implementa lógica comercial compleja ni calcula precios finales</em>.
+          Su cometido es asegurar la integridad referencial, ejecutar consultas optimizadas con Eloquent ORM,
+          disparar Stored Procedures atómicos para evitar condiciones de carrera en el stock de ropa, y responder en formato JSON estandarizado.
         </div>
       </div>
 
-      <h3 style="margin:24px 0 12px 0; font-size:1.15rem;">Organización Recomendada del Directorio <code>Data/</code></h3>
-      <div class="code-wrapper">
-        <div class="code-header">
-          <span>Estructura de Directorios - Microservicio Data</span>
-          <button class="copy-btn">Copiar</button>
-        </div>
-        <pre>Data/
-├── Dockerfile                  # Imagen PHP 8.2-apache con extensiones pdo, pdo_mysql y mod_rewrite
-├── composer.json               # Dependencias: slim, php-di, phpdotenv, illuminate/database
-├── public/
-│   └── index.php               # Front Controller y punto de arranque del servidor Apache
-└── src/
-    ├── app/
-    │   ├── App.php             # Configuración de Slim 4, DI Container y Middleware de errores JSON
-    │   ├── conexion.php        # Instancia PDO Singleton/Factory para Stored Procedures
-    │   ├── config.php          # Lectura de variables de entorno y secretos Docker (/run/secrets/db_password)
-    │   ├── eloquent.php        # Inicialización de Capsule Eloquent ORM
-    │   └── routes.php          # Definición de endpoints REST internos
-    ├── controllers/            # Controladores que interactúan con Eloquent y PDO
-    │   ├── Auth.php            # Búsqueda de credenciales y roles para la capa de negocio
-    │   ├── PrendaController.php   # Catálogo maestro de ropa, precios, géneros y categorías
-    │   ├── InventarioController.php # Variantes de prendas (SKU, talla, color, stock actual/mínimo)
-    │   ├── VentaController.php    # Ejecución de Stored Procedure de venta y consulta histórica
-    │   ├── EnvioController.php    # Registro de tracking y actualización de coordenadas GPS
-    │   └── ReportesController.php # Ejecución de Stored Procedures de métricas y reportes
-    └── Models/                 # Clases Model de Eloquent (mapeo ORM)
-        ├── User.php            # Modelo para tabla 'usuarios'
-        ├── CategoriaModel.php  # Modelo para tabla 'categorias'
-        ├── PrendaModel.php     # Modelo para tabla 'prendas'
-        ├── InventarioModel.php # Modelo para tabla 'inventario_variantes'
-        ├── VentaModel.php      # Modelo para tabla 'ventas'
-        ├── DetalleVentaModel.php # Modelo para tabla 'detalle_ventas'
-        └── EnvioModel.php      # Modelo para tabla 'envios'</pre>
-      </div>
+      <h3 style="margin:24px 0 12px 0; font-size:1.15rem;">Distribución Modular en el Proyecto</h3>
+      <ul class="guide-list">
+        <li><strong><code>Data/Dockerfile</code>:</strong> Especifica el entorno de ejecución en Linux con servidor web Apache y extensiones oficiales de PHP para conexión a MySQL.</li>
+        <li><strong><code>Data/composer.json</code>:</strong> Declara las bibliotecas requeridas (Slim 4, Eloquent, PHP-DI, Dotenv) y el estándar de autocarga PSR-4.</li>
+        <li><strong><code>Data/src/app/</code>:</strong> Contiene el arranque del framework, la configuración de variables y secretos, y las dos conexiones a base de datos (PDO y Eloquent).</li>
+        <li><strong><code>Data/src/Models/</code>:</strong> Define las entidades del negocio (usuarios, categorías, prendas, variantes de stock, ventas, detalles y envíos) como modelos orientados a objetos.</li>
+        <li><strong><code>Data/src/controllers/</code>:</strong> Implementa los métodos que reciben las peticiones HTTP internas, consultan los modelos o ejecutan Stored Procedures y devuelven respuestas JSON.</li>
+        <li><strong><code>db_dump/scripts.sql</code>:</strong> Archivo maestro DDL que inicializa la base de datos MySQL con sus tablas, llaves foráneas, índices, datos iniciales y procedimientos almacenados.</li>
+      </ul>
     </section>
 
     <!-- Section 2: Fases de Desarrollo con TodoList Interactivo -->
@@ -193,8 +167,8 @@ const htmlContent = `<!DOCTYPE html>
           <div class="phase-title-group">
             <div class="phase-number">1</div>
             <div>
-              <h3>Fase 1: Infraestructura, Dependencias y Variables de Entorno</h3>
-              <p>Configuración del contenedor Docker, dependencias Composer y secretos</p>
+              <h3>Fase 1: Infraestructura, Dependencias y Configuración Inicial</h3>
+              <p>Entorno de ejecución, paquetes Composer, secretos y front controller</p>
             </div>
           </div>
           <div class="phase-progress-mini">
@@ -211,37 +185,44 @@ const htmlContent = `<!DOCTYPE html>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">1.1 Definir dependencias en <code>Data/composer.json</code></span>
+                <span class="task-title">1.1 Configurar el Gestor de Dependencias (<code>Data/composer.json</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/composer.json</span>
-                  <span class="tag tag-rubric">Docker & Entorno</span>
+                  <span class="tag tag-rubric">Arquitectura & Entorno</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Configurar las dependencias esenciales para Slim 4, contenedor PHP-DI, dotenv y Eloquent ORM.
-                Asegurar que el autoloading mapee el namespace <code>"App\\\\": "src/"</code>.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/composer.json</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Es el manifiesto central de dependencias de PHP. Define qué librerías externas utiliza el microservicio y
+                    cómo se resuelven los espacios de nombres bajo el estándar PSR-4.
+                  </p>
                 </div>
-                <pre>{
-    "name": "armarix/data-service",
-    "description": "Microservicio de Persistencia y Datos para Armarix PYMES",
-    "require": {
-        "slim/slim": "^4.15",
-        "slim/psr7": "^1.8",
-        "php-di/php-di": "^7.1",
-        "vlucas/phpdotenv": "^5.6",
-        "illuminate/database": "^12.0"
-    },
-    "autoload": {
-        "psr-4": {
-            "App\\\\": "src/"
-        }
-    }
-}</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Indica a Composer que instale el microframework <strong>Slim 4</strong> para el enrutamiento, la implementación
+                    PSR-7 de Slim para mensajes HTTP, el contenedor de inyección de dependencias <strong>PHP-DI</strong>,
+                    la librería <strong>vlucas/phpdotenv</strong> para cargar variables de entorno y el componente
+                    <strong>illuminate/database</strong> para contar con el ORM Eloquent.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Asignar un nombre representativo al paquete del microservicio (por ejemplo, <code>armarix/data-service</code>).</li>
+                    <li>Declarar en la sección de dependencias (<code>require</code>) las librerías mencionadas con sus versiones compatibles con PHP 8.2 o superior.</li>
+                    <li>Configurar la directiva de autocarga (<code>autoload.psr-4</code>) asociando el prefijo de espacio de nombres <code>App\\</code> al directorio <code>src/</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al ejecutar la instalación con Composer se debe generar la carpeta <code>vendor/</code> con el archivo <code>autoload.php</code> sin conflictos de versión.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -253,44 +234,45 @@ const htmlContent = `<!DOCTYPE html>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">1.2 Configurar el Dockerfile de la Capa de Datos</span>
+                <span class="task-title">1.2 Diseñar el Entorno Contenerizado (<code>Data/Dockerfile</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/Dockerfile</span>
                   <span class="tag tag-rubric">Dockerización 10%</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Crear el <code>Dockerfile</code> basado en <code>php:8.2-apache</code>. Debe habilitar <code>mod_rewrite</code>,
-                instalar las extensiones <code>pdo</code> y <code>pdo_mysql</code>, e instalar Composer para resolver dependencias.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/Dockerfile</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Es la receta de construcción de la imagen Docker para el contenedor del servicio de datos (<code>web_datos</code>).
+                  </p>
                 </div>
-                <pre>FROM php:8.2-apache
-
-# Habilitar mod_rewrite para Slim Framework
-RUN a2enmod rewrite
-
-# Instalar dependencias del sistema y extensiones PDO MySQL
-RUN apt-get update && apt-get install -y \\
-    git \\
-    unzip \\
-    libzip-dev \\
-    && docker-php-ext-install pdo pdo_mysql
-
-# Instalar Composer globalmente
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Configurar Apache VirtualHost para apuntar a /public
-ENV APACHE_DOCUMENT_ROOT /var/www/html/public
-RUN sed -ri -e 's!/var/www/html!\${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/000-default.conf
-RUN sed -ri -e 's!/var/www/!\${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
-
-WORKDIR /var/www/html
-
-EXPOSE 80</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Prepara un sistema operativo Linux ligero con servidor Apache y PHP preconfigurados. Habilita la reescritura
+                    de URLs de Apache (<code>mod_rewrite</code>) para permitir el enrutamiento frontal de Slim, instala los controladores
+                    nativos de base de datos (<code>pdo</code> y <code>pdo_mysql</code>), copia el binario de Composer y reubica
+                    el directorio raíz público hacia <code>/public</code>.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Tomar como imagen base una distribución estable oficial de PHP con Apache (por ejemplo, <code>php:8.2-apache</code>).</li>
+                    <li>Ejecutar el comando de sistema para habilitar el módulo de reescritura de Apache.</li>
+                    <li>Instalar mediante las herramientas de PHP las extensiones requeridas para interactuar con MySQL (PDO y PDO MySQL).</li>
+                    <li>Asegurar la presencia de Composer mediante una copia multi-etapa desde la imagen oficial de Composer.</li>
+                    <li>Modificar la configuración del servidor virtual por defecto de Apache para que el DocumentRoot apunte a la subcarpeta <code>public</code> en lugar de la raíz.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    La imagen debe compilar sin errores mediante Docker y el contenedor debe iniciar escuchando en el puerto interno 80.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -302,16 +284,42 @@ EXPOSE 80</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">1.3 Integración de Secretos Docker y Variables de Conexión</span>
+                <span class="task-title">1.3 Configurar Secretos Docker y Variables de Red</span>
                 <div class="task-tags">
                   <span class="tag tag-file">docker-compose.yml / db_password.txt</span>
-                  <span class="tag tag-critical">Seguridad</span>
+                  <span class="tag tag-critical">Seguridad & Buenas Prácticas</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Verificar que <code>docker-compose.yml</code> monte el secreto <code>db_password</code> en <code>/run/secrets/db_password</code>
-                y monte el volumen de desarrollo en <code>/var/www/html/src</code> y <code>/var/www/html/public</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Mecanismo seguro de orquestación de credenciales mediante Docker Secrets para evitar almacenar contraseñas en texto plano dentro del código fuente.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Monta de forma protegida el archivo <code>db_password.txt</code> en la ruta de sistema <code>/run/secrets/db_password</code>
+                    dentro del contenedor para que la aplicación PHP lo lea en tiempo de ejecución.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Verificar que el archivo <code>db_password.txt</code> contenga la clave de la base de datos sin saltos de línea innecesarios.</li>
+                    <li>En <code>docker-compose.yml</code>, asignar el secreto al servicio <code>webdatos</code> y definir la variable de entorno que indica la ruta del secreto.</li>
+                    <li>Montar los volúmenes de desarrollo enlazando las carpetas <code>Data/src</code> y <code>Data/public</code> con el contenedor para permitir cambios en vivo sin reconstruir.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al inspeccionar el contenedor en ejecución, el archivo en <code>/run/secrets/db_password</code> debe existir y ser legible por el usuario del servidor web.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -322,24 +330,36 @@ EXPOSE 80</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">1.4 Crear Front Controller <code>Data/public/index.php</code></span>
-                <div class="task-tags">
-                  <span class="tag tag-file">Data/public/index.php</span>
-                </div>
+                <span class="task-title">1.4 Crear el Front Controller (<code>Data/public/index.php</code>)</span>
+                <div class="task-tags"><span class="tag tag-file">Data/public/index.php</span></div>
               </div>
-              <p class="task-desc">
-                Crear el archivo <code>public/index.php</code> que sirva como puerta de entrada al framework Slim 4
-                requiriendo <code>src/app/App.php</code>.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/public/index.php</span>
-                  <button class="copy-btn">Copiar</button>
-                </div>
-                <pre>&lt;?php
-declare(strict_types=1);
 
-require_once __DIR__ . '/../src/app/App.php';</pre>
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Punto de entrada único (Single Entry Point) hacia donde el servidor web redirige todas las peticiones HTTP entrantes.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Inicializa el entorno de ejecución, activa la declaración estricta de tipos de PHP y delega la ejecución al script de arranque principal de la aplicación.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Declarar el modo estricto de tipos al inicio del archivo.</li>
+                    <li>Requerir de manera relativa el archivo de arranque de la aplicación ubicado en <code>../src/app/App.php</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cualquier petición enviada al servidor web en el puerto 8080 debe ser interceptada por este archivo y transferida a Slim.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -352,7 +372,7 @@ require_once __DIR__ . '/../src/app/App.php';</pre>
           <div class="phase-title-group">
             <div class="phase-number">2</div>
             <div>
-              <h3>Fase 2: Modelo Relacional MySQL, Tablas y Stored Procedures</h3>
+              <h3>Fase 2: Modelo Relacional MySQL y Procedimientos Almacenados</h3>
               <p>Diseño DDL en <code>db_dump/scripts.sql</code> para tienda de ropa PYMES con transacciones atómicas</p>
             </div>
           </div>
@@ -370,43 +390,43 @@ require_once __DIR__ . '/../src/app/App.php';</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">2.1 Crear Tablas Maestras y de Seguridad</span>
+                <span class="task-title">2.1 Módulo de Seguridad y Accesos (Tablas <code>roles</code> y <code>usuarios</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">db_dump/scripts.sql</span>
-                  <span class="tag tag-rubric">Persistencia BD 10%</span>
+                  <span class="tag tag-rubric">Diseño de BD 10%</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Definir las tablas <code>roles</code> y <code>usuarios</code> con integridad referencial, estados booleanos y
-                almacenamiento de contraseñas con hash bcrypt.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>db_dump/scripts.sql (Fragmento Roles y Usuarios)</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Estructura de tablas para el control de identidad y permisos del sistema bajo el modelo RBAC (Role-Based Access Control).
+                  </p>
                 </div>
-                <pre>CREATE DATABASE IF NOT EXISTS citas_medicas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE citas_medicas;
-
-CREATE TABLE IF NOT EXISTS roles (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(50) NOT NULL UNIQUE,
-    descripcion VARCHAR(150) NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS usuarios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    rol_id INT NOT NULL,
-    nombre VARCHAR(80) NOT NULL,
-    apellido VARCHAR(80) NOT NULL,
-    email VARCHAR(120) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    telefono VARCHAR(25) NULL,
-    activo TINYINT(1) DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_usuarios_roles FOREIGN KEY (rol_id) REFERENCES roles(id) ON DELETE RESTRICT
-) ENGINE=InnoDB;</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Almacena los roles del sistema (Administrador, Vendedor, Despachador/Repartidor, Cliente) y los usuarios con sus datos personales,
+                    correo electrónico único, estado activo y el hash de la contraseña generado mediante algoritmos seguros (bcrypt).
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Crear la tabla <code>roles</code> con identificador autoincremental, nombre de rol único y descripción textual.</li>
+                    <li>Crear la tabla <code>usuarios</code> vinculando la llave foránea hacia <code>roles(id)</code> con regla de restricción ante borrado (<code>ON DELETE RESTRICT</code>).</li>
+                    <li>Definir la columna de correo electrónico como índice único para garantizar que no existan cuentas duplicadas.</li>
+                    <li>Incluir columnas de auditoría temporal (fecha de creación y última actualización automática).</li>
+                    <li>Insertar registros iniciales (seeders) con los cuatro roles básicos y un usuario administrador predeterminado con contraseña hasheada.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    El motor de base de datos no debe permitir registrar dos usuarios con el mismo correo ni eliminar un rol que tenga usuarios asociados.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -418,59 +438,44 @@ CREATE TABLE IF NOT EXISTS usuarios (
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">2.2 Tablas de Catálogo de Ropa e Inventario por Variante</span>
+                <span class="task-title">2.2 Módulo de Catálogo e Inventario de Ropa (<code>categorias</code>, <code>prendas</code>, <code>inventario_variantes</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">db_dump/scripts.sql</span>
                   <span class="tag tag-critical">Dominio Armarix</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Crear tablas <code>categorias</code>, <code>prendas</code> y <code>inventario_variantes</code>.
-                Cada prenda tiene variantes por talla (XS, S, M, L, XL, etc.) y color, con SKU único y código de barras para escaneo con la cámara del teléfono móvil.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>db_dump/scripts.sql (Prendas e Inventario)</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Modelo de datos que separa el concepto maestro de una prenda de sus distintas presentaciones físicas según talla y color.
+                  </p>
                 </div>
-                <pre>CREATE TABLE IF NOT EXISTS categorias (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(60) NOT NULL UNIQUE,
-    descripcion TEXT NULL,
-    activo TINYINT(1) DEFAULT 1
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS prendas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    categoria_id INT NOT NULL,
-    codigo_estilo VARCHAR(30) NOT NULL UNIQUE,
-    nombre VARCHAR(120) NOT NULL,
-    descripcion TEXT NULL,
-    marca VARCHAR(60) NOT NULL,
-    genero ENUM('Hombre', 'Mujer', 'Unisex', 'Infantil') DEFAULT 'Unisex',
-    precio_costo DECIMAL(10,2) NOT NULL,
-    precio_venta DECIMAL(10,2) NOT NULL,
-    imagen_url VARCHAR(255) NULL,
-    activo TINYINT(1) DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_prendas_categoria FOREIGN KEY (categoria_id) REFERENCES categorias(id)
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS inventario_variantes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    prenda_id INT NOT NULL,
-    sku VARCHAR(50) NOT NULL UNIQUE,
-    codigo_barras VARCHAR(50) NOT NULL UNIQUE,
-    talla VARCHAR(10) NOT NULL,
-    color VARCHAR(40) NOT NULL,
-    stock_actual INT NOT NULL DEFAULT 0,
-    stock_minimo INT NOT NULL DEFAULT 5,
-    ubicacion_almacen VARCHAR(50) NULL,
-    CONSTRAINT fk_inventario_prenda FOREIGN KEY (prenda_id) REFERENCES prendas(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE INDEX idx_inventario_sku ON inventario_variantes(sku);
-CREATE INDEX idx_inventario_barcode ON inventario_variantes(codigo_barras);</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Permite que una prenda (ej. "Camisa Oxford Slim Fit") tenga múltiples registros de inventario independientes:
+                    uno para talla S color azul, otro para talla M color azul, otro para talla L color blanco, cada uno con su propio
+                    código SKU, código de barras para escaneo con cámara móvil, stock actual y stock mínimo de seguridad.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Definir la tabla <code>categorias</code> (Camisas, Pantalones, Vestidos, Calzado, Ropa Deportiva, Accesorios).</li>
+                    <li>Definir la tabla <code>prendas</code> con código de estilo único, nombre, descripción, marca, clasificación de género (Hombre, Mujer, Unisex, Infantil), precios decimales (costo y venta) y estado activo.</li>
+                    <li>Definir la tabla <code>inventario_variantes</code> vinculada a <code>prendas(id)</code> mediante borrado en cascada (<code>ON DELETE CASCADE</code>).</li>
+                    <li>Agregar en <code>inventario_variantes</code> las columnas: <code>sku</code> (único), <code>codigo_barras</code> (único), <code>talla</code>, <code>color</code>, <code>stock_actual</code> y <code>stock_minimo</code>.</li>
+                    <li>Crear índices en <code>sku</code> y <code>codigo_barras</code> para optimizar las consultas del lector de la aplicación móvil.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Debe ser posible consultar el stock total de una prenda sumando las existencias de todas sus variantes asociadas.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -482,73 +487,43 @@ CREATE INDEX idx_inventario_barcode ON inventario_variantes(codigo_barras);</pre
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">2.3 Tablas de Clientes, Ventas y Envíos (Tracking GPS)</span>
+                <span class="task-title">2.3 Módulo de Clientes, Ventas y Envíos (<code>clientes</code>, <code>ventas</code>, <code>detalle_ventas</code>, <code>envios</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">db_dump/scripts.sql</span>
                   <span class="tag tag-rubric">Mobile Hardware & Envíos</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Crear tablas <code>clientes</code>, <code>ventas</code>, <code>detalle_ventas</code> y <code>envios</code>.
-                La tabla de envíos almacena coordenadas GPS (latitud y longitud) para soportar la geolocalización desde la aplicación móvil.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>db_dump/scripts.sql (Ventas y Envíos)</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Conjunto de tablas para registrar las transacciones comerciales, facturación y la logística de despacho de paquetes a domicilio.
+                  </p>
                 </div>
-                <pre>CREATE TABLE IF NOT EXISTS clientes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    identificacion VARCHAR(30) NOT NULL UNIQUE,
-    nombre_completo VARCHAR(120) NOT NULL,
-    email VARCHAR(120) NULL,
-    telefono VARCHAR(25) NOT NULL,
-    direccion_habitual TEXT NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS ventas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    folio_factura VARCHAR(40) NOT NULL UNIQUE,
-    cliente_id INT NOT NULL,
-    usuario_id INT NOT NULL,
-    fecha_venta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    subtotal DECIMAL(10,2) NOT NULL,
-    impuesto_iva DECIMAL(10,2) NOT NULL,
-    total DECIMAL(10,2) NOT NULL,
-    metodo_pago ENUM('Efectivo', 'Tarjeta', 'SINPE_Movil', 'Transferencia') NOT NULL,
-    estado ENUM('Pendiente', 'Pagada', 'Cancelada') DEFAULT 'Pagada',
-    CONSTRAINT fk_ventas_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
-    CONSTRAINT fk_ventas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS detalle_ventas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    venta_id INT NOT NULL,
-    inventario_id INT NOT NULL,
-    cantidad INT NOT NULL,
-    precio_unitario DECIMAL(10,2) NOT NULL,
-    subtotal DECIMAL(10,2) NOT NULL,
-    CONSTRAINT fk_detalles_venta FOREIGN KEY (venta_id) REFERENCES ventas(id) ON DELETE CASCADE,
-    CONSTRAINT fk_detalles_inventario FOREIGN KEY (inventario_id) REFERENCES inventario_variantes(id)
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS envios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    venta_id INT NOT NULL UNIQUE,
-    repartidor_id INT NULL,
-    guia_seguimiento VARCHAR(50) NOT NULL UNIQUE,
-    direccion_destino TEXT NOT NULL,
-    ciudad VARCHAR(60) NOT NULL,
-    latitud_gps DECIMAL(10,8) NULL,
-    longitud_gps DECIMAL(11,8) NULL,
-    empresa_transporte VARCHAR(60) DEFAULT 'Mensajería Armarix',
-    estado ENUM('En_Preparacion', 'Recolectado', 'En_Ruta', 'Entregado', 'Devuelto') DEFAULT 'En_Preparacion',
-    fecha_despacho DATETIME NULL,
-    fecha_entrega DATETIME NULL,
-    observaciones TEXT NULL,
-    CONSTRAINT fk_envios_venta FOREIGN KEY (venta_id) REFERENCES ventas(id),
-    CONSTRAINT fk_envios_repartidor FOREIGN KEY (repartidor_id) REFERENCES usuarios(id)
-) ENGINE=InnoDB;</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Guarda la información del comprador (cliente), el encabezado de la venta con su folio único, método de pago y desglose tributario,
+                    los productos comprados referenciando a la variante específica vendida, y la orden de entrega asociada con número de guía
+                    y coordenadas GPS (latitud y longitud) para el seguimiento satelital desde la aplicación móvil.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Tabla <code>clientes</code>: Identificación oficial única, nombre completo, teléfono de contacto y dirección.</li>
+                    <li>Tabla <code>ventas</code>: Folio de factura único, llaves foráneas a cliente y usuario vendedor, subtotal, impuesto (IVA), total monetario, método de pago y estado de la factura.</li>
+                    <li>Tabla <code>detalle_ventas</code>: Llave foránea a la venta, llave foránea a la variante de inventario, cantidad adquirida, precio unitario aplicado y subtotal de la línea.</li>
+                    <li>Tabla <code>envios</code>: Llave foránea única a la venta (relación 1:1), llave foránea al usuario repartidor, guía de rastreo alfanumérica única, dirección destino, columnas decimales de alta precisión para latitud y longitud GPS, estado del despacho ('En_Preparacion', 'Recolectado', 'En_Ruta', 'Entregado', 'Devuelto') y fechas de entrega.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cada venta completada con entrega a domicilio debe tener exactamente una orden de envío vinculada con su número de rastreo.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -560,60 +535,44 @@ CREATE TABLE IF NOT EXISTS envios (
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">2.4 Stored Procedure Atómico: <code>sp_descontar_stock_venta</code></span>
+                <span class="task-title">2.4 Procedimiento Almacenado Atómico: <code>sp_descontar_stock_venta</code></span>
                 <div class="task-tags">
                   <span class="tag tag-file">db_dump/scripts.sql</span>
-                  <span class="tag tag-critical">Stored Procedure Obligatorio</span>
+                  <span class="tag tag-critical">Stored Procedure Requerido</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Crear procedimiento almacenado con control transaccional que valida disponibilidad de stock antes de descontar.
-                Si el stock disponible de la talla es menor a la cantidad solicitada, realiza <code>ROLLBACK</code> y retorna error para evitar stock negativo.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>db_dump/scripts.sql (Stored Procedure)</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Bloque de lógica procedural precompilado que reside directamente dentro del motor MySQL para ejecutar operaciones críticas con control transaccional.
+                  </p>
                 </div>
-                <pre>DELIMITER $$
-
-CREATE PROCEDURE sp_descontar_stock_venta(
-    IN p_inventario_id INT,
-    IN p_cantidad INT,
-    OUT p_codigo_resultado INT,
-    OUT p_mensaje VARCHAR(100)
-)
-BEGIN
-    DECLARE v_stock_actual INT;
-    
-    START TRANSACTION;
-    
-    -- Consultar con bloqueo de fila (FOR UPDATE) para prevenir race conditions
-    SELECT stock_actual INTO v_stock_actual
-    FROM inventario_variantes
-    WHERE id = p_inventario_id
-    FOR UPDATE;
-    
-    IF v_stock_actual IS NULL THEN
-        SET p_codigo_resultado = 404;
-        SET p_mensaje = 'Variante de prenda no encontrada.';
-        ROLLBACK;
-    ELSEIF v_stock_actual &lt; p_cantidad THEN
-        SET p_codigo_resultado = 400;
-        SET p_mensaje = CONCAT('Stock insuficiente. Disponible: ', v_stock_actual);
-        ROLLBACK;
-    ELSE
-        UPDATE inventario_variantes
-        SET stock_actual = stock_actual - p_cantidad
-        WHERE id = p_inventario_id;
-        
-        SET p_codigo_resultado = 200;
-        SET p_mensaje = 'Stock descontado satisfactoriamente.';
-        COMMIT;
-    END IF;
-END $$
-
-DELIMITER ;</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Comprueba en una única transacción atómica si la variante de prenda cuenta con suficiente inventario disponible.
+                    Aplica un bloqueo pesimista sobre la fila para prevenir condiciones de carrera (dos compras simultáneas de la última prenda en stock).
+                    Si hay suficiente stock, descuenta la cantidad y confirma los cambios; si no hay suficientes existencias, revierte la operación y retorna un código de error.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Declarar parámetros de entrada: identificador de la variante de inventario y cantidad a descontar.</li>
+                    <li>Declarar parámetros de salida: código numérico de resultado (ej. 200 para éxito, 400 para stock insuficiente, 404 si la prenda no existe) y mensaje descriptivo.</li>
+                    <li>Iniciar una transacción explícita dentro del procedimiento.</li>
+                    <li>Consultar el stock actual aplicando la cláusula de bloqueo de fila correspondiente.</li>
+                    <li>Evaluar con estructuras condicionales: si las existencias son menores a lo solicitado, ejecutar <code>ROLLBACK</code> y asignar el código de error; en caso contrario, ejecutar la sentencia de actualización del stock, confirmar con <code>COMMIT</code> y asignar el código de éxito.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Si una prenda tiene 3 unidades y se intenta comprar 4, la base de datos debe rechazar la operación y el stock debe permanecer inalterado en 3.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -625,19 +584,43 @@ DELIMITER ;</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">2.5 Stored Procedures para los 4 Reportes Obligatorios</span>
+                <span class="task-title">2.5 Procedimientos Almacenados para los 4 Reportes Obligatorios</span>
                 <div class="task-tags">
                   <span class="tag tag-file">db_dump/scripts.sql</span>
                   <span class="tag tag-rubric">Módulo de Reportes UCR</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Implementar los procedimientos para alimentar las métricas interactivas requeridas en la rúbrica:
-                <br>1. <code>sp_reporte_stock_critico</code>: Variantes con stock &le; stock_minimo.
-                <br>2. <code>sp_reporte_ventas_periodo</code>: Agrupación por fechas y categorías de ropa.
-                <br>3. <code>sp_reporte_rendimiento_envios</code>: Tiempos de entrega y porcentaje a tiempo vs demorados.
-                <br>4. <code>sp_reporte_top_prendas</code>: Las 10 prendas y tallas más vendidas con ingresos generados.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Conjunto de procedimientos almacenados optimizados con sentencias SQL de agregación para proveer los datos de las métricas interactivas exigidas en la rúbrica del curso.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Ejecuta consultas analíticas agrupadas directamente en el motor de base de datos para no sobrecargar de procesamiento a la aplicación web:
+                    alerta sobre prendas con inventario crítico, calcula ingresos por rango de fechas, mide la eficiencia de entregas y clasifica los productos más vendidos.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li><strong><code>sp_reporte_stock_critico</code>:</strong> Realizar un <code>INNER JOIN</code> entre prendas y sus variantes filtrando donde el stock actual sea menor o igual al stock mínimo.</li>
+                    <li><strong><code>sp_reporte_ventas_periodo</code>:</strong> Recibir fecha de inicio y fecha fin; agrupar las ventas por categoría de ropa y método de pago, sumando totales e impuestos recaudados.</li>
+                    <li><strong><code>sp_reporte_rendimiento_envios</code>:</strong> Calcular la proporción y tiempos promedio de paquetes entregados en tiempo versus aquellos con demoras según la fecha estimada de entrega.</li>
+                    <li><strong><code>sp_reporte_top_prendas</code>:</strong> Totalizar las unidades vendidas por prenda y talla ordenando de forma descendente para obtener el ranking de los 10 artículos más populares.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al invocar cada procedimiento mediante la sentencia <code>CALL</code> en MySQL, debe retornar un conjunto de resultados con los datos consolidados listos para ser graficados.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -667,37 +650,36 @@ DELIMITER ;</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">3.1 Configuración de Entorno y Secretos en <code>src/app/config.php</code></span>
-                <div class="task-tags">
-                  <span class="tag tag-file">Data/src/app/config.php</span>
-                </div>
+                <span class="task-title">3.1 Gestión Centralizada de Configuración (<code>src/app/config.php</code>)</span>
+                <div class="task-tags"><span class="tag tag-file">Data/src/app/config.php</span></div>
               </div>
-              <p class="task-desc">
-                Cargar variables de entorno con <code>vlucas/phpdotenv</code> y leer la contraseña de MySQL desde
-                el secreto Docker montado en <code>/run/secrets/db_password</code>.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/src/app/config.php</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Módulo de extracción y normalización de parámetros de entorno y credenciales para la capa de datos.
+                  </p>
                 </div>
-                <pre>&lt;?php
-
-$secretPath = $_ENV['DB_PASSWORD_FILE'] ?? '/run/secrets/db_password';
-$dbPassword = file_exists($secretPath) ? trim(file_get_contents($secretPath)) : ($_ENV['DB_PASSWORD'] ?? 'root');
-
-$container->set('db_settings', function() use ($dbPassword) {
-    return [
-        'driver'    => 'mysql',
-        'host'      => $_ENV['DB_HOST'] ?? 'db',
-        'database'  => $_ENV['DB_NAME'] ?? 'citas_medicas',
-        'username'  => $_ENV['DB_USER'] ?? 'root',
-        'password'  => $dbPassword,
-        'charset'   => 'utf8mb4',
-        'collation' => 'utf8mb4_unicode_ci',
-        'prefix'    => '',
-    ];
-});</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Inspecciona si existe el archivo de secreto Docker con la contraseña de MySQL (<code>/run/secrets/db_password</code>); si existe, lee su contenido de forma segura; si no, toma la variable de entorno de respaldo. Registra un arreglo asociativo en el contenedor PHP-DI con el host, base de datos, usuario, contraseña, juego de caracteres UTF-8 y collation.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Verificar mediante funciones de sistema de archivos si el archivo de secreto existe y limpiar espacios en blanco.</li>
+                    <li>Registrar en el contenedor bajo la clave <code>'db_settings'</code> una función anónima que retorne los parámetros de conexión requeridos por PDO y Eloquent.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    La configuración debe obtenerse exitosamente tanto en el entorno de desarrollo local como dentro del contenedor Docker.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -709,37 +691,41 @@ $container->set('db_settings', function() use ($dbPassword) {
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">3.2 Conector PDO para Stored Procedures en <code>src/app/conexion.php</code></span>
+                <span class="task-title">3.2 Conector Nativo PDO para Stored Procedures (<code>src/app/conexion.php</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/src/app/conexion.php</span>
-                  <span class="tag tag-critical">PDO Puro</span>
+                  <span class="tag tag-critical">PDO Nativo</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Registrar en el contenedor DI una instancia PDO con manejo estricto de excepciones (<code>ERRMODE_EXCEPTION</code>)
-                y emulación de prepares desactivada (<code>ATTR_EMULATE_PREPARES => false</code>) para ejecutar procedimientos almacenados de forma segura.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/src/app/conexion.php</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Proveedor de una instancia única de PDO (PHP Data Objects) administrada a través del contenedor de dependencias.
+                  </p>
                 </div>
-                <pre>&lt;?php
-
-use DI\Container;
-
-$container->set('base_datos', function (Container $c) {
-    $conf = $c->get('db_settings');
-    $dsn = "mysql:host=" . $conf['host'] . ";dbname=" . $conf['database'] . ";charset=" . $conf['charset'];
-    
-    $options = [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ];
-    
-    return new PDO($dsn, $conf['username'], $conf['password'], $options);
-});</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Crea y expone la conexión pura a la base de datos configurada para lanzar excepciones ante fallos SQL y ejecutar procedimientos almacenados de forma directa y eficiente.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Obtener la configuración <code>db_settings</code> desde el contenedor.</li>
+                    <li>Construir la cadena DSN para MySQL especificando host, base de datos y juego de caracteres <code>utf8mb4</code>.</li>
+                    <li>Configurar los atributos de PDO: modo de reporte de errores en excepciones estrictas, modo de obtención asociativo predeterminado y desactivación de la emulación de sentencias preparadas.</li>
+                    <li>Registrar la instancia en el contenedor bajo el identificador <code>'base_datos'</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cualquier consulta mal formada enviada mediante esta conexión debe generar inmediatamente una excepción <code>PDOException</code> capturable.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -751,36 +737,41 @@ $container->set('base_datos', function (Container $c) {
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">3.3 Inicializar Eloquent ORM en <code>src/app/eloquent.php</code></span>
+                <span class="task-title">3.3 Inicializar Eloquent ORM Capsule (<code>src/app/eloquent.php</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/src/app/eloquent.php</span>
                   <span class="tag tag-rubric">ORM Eloquent</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Configurar <code>Illuminate\\Database\\Capsule\\Manager</code> con los ajustes del contenedor y llamar a
-                <code>$capsule->bootEloquent()</code> para habilitar el uso estático de modelos ORM.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Data/src/app/eloquent.php</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Integración del ORM de Laravel (Eloquent) dentro de una aplicación independiente con Slim Framework mediante el componente Capsule Manager.
+                  </p>
                 </div>
-                <pre>&lt;?php
-
-use Illuminate\\Database\\Capsule\\Manager as Capsule;
-use DI\Container;
-
-$container->set('eloquent', function (Container $c) {
-    $capsule = new Capsule;
-    $capsule->addConnection($c->get('db_settings'));
-    $capsule->setAsGlobal();
-    $capsule->bootEloquent();
-    return $capsule;
-});
-
-// Forzar arranque inmediato de Capsule
-$container->get('eloquent');</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Arranca el motor de mapeo relacional de objetos, permitiendo que las clases Model interactúen con las tablas de MySQL mediante métodos orientados a objetos sin escribir SQL manual para operaciones CRUD.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Instanciar la clase <code>Illuminate\\Database\\Capsule\\Manager</code>.</li>
+                    <li>Agregar la conexión de base de datos utilizando los parámetros del contenedor.</li>
+                    <li>Invocar los métodos de Capsule para establecer la instancia como global e inicializar Eloquent (<code>setAsGlobal</code> y <code>bootEloquent</code>).</li>
+                    <li>Registrar la cápsula en el contenedor para permitir su acceso si se requiere ejecutar transacciones del ORM.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cualquier modelo que extienda de <code>Illuminate\\Database\\Eloquent\\Model</code> debe poder ejecutar métodos como <code>::all()</code> o <code>::find()</code> sin errores de conexión.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -792,17 +783,45 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">3.4 Configurar Middleware y Errores en <code>src/app/App.php</code></span>
+                <span class="task-title">3.4 Configurar el Framework Slim y Manejo de Errores (<code>src/app/App.php</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/src/app/App.php</span>
                   <span class="tag tag-rubric">Manejo HTTP y Excepciones</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Inicializar Slim 4 mediante <code>AppFactory::setContainer($container)</code>, agregar
-                <code>RoutingMiddleware</code>, <code>BodyParsingMiddleware</code> y manejadores centralizados en JSON
-                para errores 404 (Not Found) y 405 (Method Not Allowed).
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Núcleo de arranque del microservicio y configuración de la canalización de middleware HTTP.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Carga el autoloader de Composer, procesa las variables de entorno, asocia el contenedor PHP-DI a la factoría de Slim,
+                    agrega el middleware de enrutamiento y procesamiento del cuerpo de la petición (JSON Body Parsing), y registra
+                    manejadores de excepción centralizados para emitir respuestas 404 (Not Found) y 405 (Method Not Allowed) en formato JSON.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Crear la instancia de Slim vinculada al contenedor de dependencias mediante <code>AppFactory::create()</code>.</li>
+                    <li>Agregar los middlewares estándar: enrutamiento y procesamiento de JSON (<code>addBodyParsingMiddleware</code>).</li>
+                    <li>Configurar el middleware de errores (<code>addErrorMiddleware</code>) asociando callbacks para las excepciones de ruta no encontrada y método HTTP no permitido, retornando siempre cabecera <code>Content-Type: application/json; charset=utf-8</code>.</li>
+                    <li>Incluir los archivos de configuración, conexiones y el mapeo de rutas.</li>
+                    <li>Finalizar con la llamada de ejecución <code>$app->run()</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al solicitar una URL inexistente, el servidor debe responder con código HTTP 404 y un cuerpo JSON claro, nunca una página HTML de error de Apache.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -813,14 +832,37 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">3.5 Mapear Rutas Internas en <code>src/app/routes.php</code></span>
-                <div class="task-tags">
-                  <span class="tag tag-file">Data/src/app/routes.php</span>
+                <span class="task-title">3.5 Definir Rutas Internas de Persistencia (<code>src/app/routes.php</code>)</span>
+                <div class="task-tags"><span class="tag tag-file">Data/src/app/routes.php</span></div>
+              </div>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Tabla de enrutamiento que enlaza las peticiones HTTP internas con los métodos correspondientes en los controladores de datos.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Expone las operaciones de lectura, inserción, modificación y eliminación para usuarios, prendas, variantes de inventario, ventas y envíos.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Asociar cada verbo HTTP (GET, POST, PUT, DELETE) con su respectiva ruta y clase controladora invocable mediante el contenedor PHP-DI.</li>
+                    <li>Configurar los patrones de captura de parámetros dinámicos en las URLs (como identificadores numéricos, códigos de barras o rangos de paginación).</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cada endpoint debe responder al método HTTP correspondiente y rechazar verbos no declarados con código 405.
+                  </p>
                 </div>
               </div>
-              <p class="task-desc">
-                Vincular cada verbo HTTP y URL a su controlador correspondiente (ej. <code>$app->get('/prendas', [PrendaController::class, 'listar'])</code>).
-              </p>
             </div>
           </div>
         </div>
@@ -850,12 +892,41 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.1 Modelo <code>User.php</code></span>
+                <span class="task-title">4.1 Modelo de Usuarios (<code>src/Models/User.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/User.php</span></div>
               </div>
-              <p class="task-desc">
-                Tabla <code>usuarios</code>. Ocultar el atributo sensible <code>$hidden = ['password_hash']</code> en serialización JSON.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Clase que representa a los usuarios del sistema mapeando la tabla <code>usuarios</code> mediante Eloquent.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Permite consultar usuarios por correo o ID, obtener su rol asociado mediante relaciones de objetos y proteger
+                    el atributo sensible del hash de contraseña para que nunca se filtre accidentalmente en respuestas JSON.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Extender de la clase base <code>Illuminate\\Database\\Eloquent\\Model</code>.</li>
+                    <li>Indicar explícitamente el nombre de la tabla y la llave primaria.</li>
+                    <li>Declarar en la propiedad <code>$fillable</code> los campos asignables de forma masiva.</li>
+                    <li>Declarar en la propiedad <code>$hidden</code> el campo <code>password_hash</code> para ocultarlo al convertir el modelo en arreglo o JSON.</li>
+                    <li>Definir el método de relación <code>rol()</code> utilizando <code>belongsTo</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al serializar un usuario a JSON, deben visualizarse su nombre y correo, pero la columna de contraseña debe estar ausente.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -866,12 +937,37 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.2 Modelo <code>CategoriaModel.php</code></span>
+                <span class="task-title">4.2 Modelo de Categorías (<code>src/Models/CategoriaModel.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/CategoriaModel.php</span></div>
               </div>
-              <p class="task-desc">
-                Tabla <code>categorias</code>. Relación <code>hasMany(PrendaModel::class, 'categoria_id')</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Modelo representativo de las familias o departamentos de productos textiles.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Permite clasificar las prendas y consultar todas las prendas pertenecientes a una categoría específica mediante una relación 1 a muchos.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Vincular con la tabla <code>categorias</code>.</li>
+                    <li>Implementar la relación <code>prendas()</code> utilizando el método <code>hasMany</code> apuntando a <code>PrendaModel</code>.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Debe ser posible obtener la lista de todas las prendas de una categoría llamando a la propiedad dinámica <code>$categoria->prendas</code>.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -882,12 +978,40 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.3 Modelo <code>PrendaModel.php</code></span>
+                <span class="task-title">4.3 Modelo de Prendas (<code>src/Models/PrendaModel.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/PrendaModel.php</span></div>
               </div>
-              <p class="task-desc">
-                Tabla <code>prendas</code>. Relaciones <code>belongsTo(CategoriaModel::class)</code> y <code>hasMany(InventarioModel::class, 'prenda_id')</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Entidad central del catálogo de ropa en el sistema.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Encapsula los datos generales de la prenda (estilo, nombre, marca, género, precios e imagen) y articula
+                    la relación hacia su categoría y hacia sus variantes físicas de inventario.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Vincular con la tabla <code>prendas</code> y configurar los campos asignables en <code>$fillable</code>.</li>
+                    <li>Crear el método <code>categoria()</code> con relación <code>belongsTo</code>.</li>
+                    <li>Crear el método <code>variantes()</code> con relación <code>hasMany</code> apuntando a <code>InventarioModel</code>.</li>
+                    <li>Implementar un scope local para filtrar prendas activas (ej. <code>scopeActivas</code>).</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al consultar una prenda utilizando eager loading (<code>with('variantes')</code>), debe retornar la prenda con todas sus tallas y colores en un solo árbol de datos.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -898,12 +1022,38 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.4 Modelo <code>InventarioModel.php</code></span>
+                <span class="task-title">4.4 Modelo de Variantes e Inventario (<code>src/Models/InventarioModel.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/InventarioModel.php</span></div>
               </div>
-              <p class="task-desc">
-                Tabla <code>inventario_variantes</code>. Control de variantes por talla y color con SKU y código de barras.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Modelo de la unidad mínima de almacenamiento (Stock Keeping Unit).
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Mantiene el control de existencias por talla, color, código de barras y ubicación en el almacén de la tienda.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Vincular con la tabla <code>inventario_variantes</code>.</li>
+                    <li>Definir la relación inversa <code>prenda()</code> mediante <code>belongsTo</code>.</li>
+                    <li>Crear métodos de consulta estática para buscar rápidamente por código de barras o SKU.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Debe permitir consultar a qué prenda pertenece una variante escaneada por código de barras.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -914,12 +1064,38 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.5 Modelos <code>VentaModel.php</code> y <code>DetalleVentaModel.php</code></span>
+                <span class="task-title">4.5 Modelos de Ventas (<code>VentaModel.php</code> y <code>DetalleVentaModel.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/VentaModel.php</span></div>
               </div>
-              <p class="task-desc">
-                Mapeo de cabecera y líneas de facturación. Relación <code>hasMany(DetalleVentaModel::class, 'venta_id')</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Modelos relacionales que representan la cabecera y el detalle de una factura de venta.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    <code>VentaModel</code> almacena los totales, folio y método de pago, enlazando hacia el cliente, el vendedor y las líneas de compra.
+                    <code>DetalleVentaModel</code> vincula la cantidad y precio pactado con la variante específica de la prenda.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>En <code>VentaModel</code>, definir relaciones hacia <code>ClienteModel</code>, <code>User</code> (vendedor) y <code>hasMany</code> hacia <code>DetalleVentaModel</code>.</li>
+                    <li>En <code>DetalleVentaModel</code>, definir relación <code>belongsTo</code> hacia <code>InventarioModel</code> para conocer los detalles del artículo vendido.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Una venta cargada con sus detalles debe reflejar el desglose completo de artículos comprados con sus tallas y colores.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -930,12 +1106,39 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">4.6 Modelo <code>EnvioModel.php</code></span>
+                <span class="task-title">4.6 Modelo de Envíos y Logística (<code>src/Models/EnvioModel.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/Models/EnvioModel.php</span></div>
               </div>
-              <p class="task-desc">
-                Tabla <code>envios</code> con atributos <code>latitud_gps</code> y <code>longitud_gps</code> para georreferenciación móvil.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Modelo de seguimiento logístico de los paquetes generados a partir de las ventas.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Gestiona la guía de rastreo, el chofer asignado, la dirección de destino, el estado del despacho y las coordenadas satelitales en tiempo real.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Vincular con la tabla <code>envios</code>.</li>
+                    <li>Definir la relación <code>venta()</code> mediante <code>belongsTo</code>.</li>
+                    <li>Definir la relación <code>repartidor()</code> mediante <code>belongsTo</code> hacia el modelo <code>User</code>.</li>
+                    <li>Habilitar la asignación masiva de coordenadas GPS y estado.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    El modelo debe permitir actualizar latitud y longitud con precisión decimal sin pérdida de redondeo.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -965,13 +1168,41 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.1 Controlador <code>Auth.php</code> (Búsqueda interna de credenciales)</span>
+                <span class="task-title">5.1 Controlador de Identidad (<code>src/controllers/Auth.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/controllers/Auth.php</span></div>
               </div>
-              <p class="task-desc">
-                Método <code>obtenerPorEmail($email)</code> que retorna el usuario activo, su rol y su hash de contraseña
-                para que el microservicio de negocio pueda ejecutar <code>password_verify()</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Controlador interno para la localización de credenciales requeridas por el microservicio de negocio.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Recibe un correo electrónico por parámetro de URL, consulta la base de datos a través del modelo <code>User</code>
+                    cargando la relación del rol, y retorna los datos del usuario incluyendo el hash de la contraseña si se encuentra activo,
+                    o responde con código HTTP 404 si el usuario no existe.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Extraer el parámetro de correo de los argumentos de la ruta.</li>
+                    <li>Consultar con Eloquent el primer usuario activo que coincida con el correo.</li>
+                    <li>Si no existe, escribir un mensaje JSON de error y retornar código de estado 404.</li>
+                    <li>Si existe, responder con código 200 y el objeto de datos formateado en JSON.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    La petición interna debe responder con la estructura requerida para que <code>Business</code> pueda verificar la clave mediante <code>password_verify()</code>.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -982,16 +1213,44 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.2 Controlador <code>PrendaController.php</code> (CRUD con Paginación)</span>
+                <span class="task-title">5.2 Controlador de Prendas con Paginación (<code>src/controllers/PrendaController.php</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/src/controllers/PrendaController.php</span>
                   <span class="tag tag-rubric">CRUD y Paginación 20%</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Implementar GET con soporte para <code>offset</code> y <code>limit</code> (ej. <code>/prendas/filter/{offset}/{limit}</code>),
-                filtro por categoría o género, y métodos POST, PUT y DELETE (baja lógica <code>activo = 0</code>).
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Controlador que gestiona el ciclo de vida completo de las prendas (listar, crear, actualizar, eliminar lógicamente).
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Implementa la paginación exigida en la rúbrica del curso mediante parámetros de desplazamiento (<code>offset</code>)
+                    y límite (<code>limit</code>), permite filtrar por categoría o marca, crea prendas junto a sus variantes iniciales
+                    y realiza eliminaciones lógicas cambiando el indicador <code>activo</code> a cero para preservar la integridad histórica.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Método <code>listarPaginado</code>: Recibir <code>offset</code> y <code>limit</code> de la URL y aplicar los métodos <code>skip()</code> y <code>take()</code> de Eloquent.</li>
+                    <li>Método <code>obtenerPorId</code>: Buscar la prenda con sus variantes; si no existe, emitir código 404.</li>
+                    <li>Método <code>crear</code>: Recibir los datos validados desde Business, insertar el registro maestro en <code>prendas</code> y en bucle insertar sus variantes en <code>inventario_variantes</code> dentro de una transacción. Retornar código 201 (Created).</li>
+                    <li>Método <code>eliminar</code>: Actualizar la columna <code>activo = 0</code> y responder con código 200.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    La petición paginada <code>/prendas/filter/0/10</code> debe retornar exactamente las primeras 10 prendas activas del catálogo.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1002,13 +1261,39 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.3 Controlador <code>InventarioController.php</code> (Búsqueda por Barcode/SKU)</span>
+                <span class="task-title">5.3 Controlador de Inventario y Código de Barras (<code>src/controllers/InventarioController.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/controllers/InventarioController.php</span></div>
               </div>
-              <p class="task-desc">
-                Endpoint para escaneo rápido desde la app móvil (<code>GET /inventario/barcode/{codigo}</code>)
-                que devuelve inmediatamente la prenda, talla, color y existencias disponibles.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Punto de consulta y ajuste de existencias físicas por variante.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Provee un endpoint de búsqueda rápida por código de barras (diseñado para el lector de la cámara del teléfono móvil)
+                    y permite ajustar el stock disponible de una talla específica.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Recibir el código de barras en la ruta <code>/inventario/barcode/{codigo}</code>.</li>
+                    <li>Ejecutar la consulta en <code>InventarioModel</code> cargando la relación de la prenda maestra.</li>
+                    <li>Retornar la información del artículo con su stock actual, talla, color y precio de venta.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al escanear un código válido debe responder inmediatamente con los datos de la prenda y su disponibilidad.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1019,16 +1304,45 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.4 Controlador <code>VentaController.php</code> (Invocación de Stored Procedure)</span>
+                <span class="task-title">5.4 Controlador de Ventas con Stored Procedure (<code>src/controllers/VentaController.php</code>)</span>
                 <div class="task-tags">
                   <span class="tag tag-file">Data/src/controllers/VentaController.php</span>
-                  <span class="tag tag-critical">Ejecución PDO CALL</span>
+                  <span class="tag tag-critical">Ejecución PDO Stored Procedure</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Ejecución mediante PDO de <code>CALL sp_descontar_stock_venta(:id, :cant, @res, @msg)</code>
-                e inserción en <code>ventas</code> y <code>detalle_ventas</code> con transacción garantizada.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Controlador que orquesta el procesamiento de ventas delegando la verificación de stock a MySQL.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Recibe la venta con sus partidas, invoca mediante la conexión nativa PDO el procedimiento almacenado
+                    <code>sp_descontar_stock_venta</code> para cada artículo, inserta la venta y sus detalles, y devuelve la confirmación
+                    o el mensaje de error si no había existencias.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Obtener la instancia de PDO desde el contenedor de dependencias.</li>
+                    <li>Iniciar una transacción de base de datos a nivel de PHP.</li>
+                    <li>Por cada artículo de la venta, preparar y ejecutar la sentencia <code>CALL sp_descontar_stock_venta(...)</code>.</li>
+                    <li>Inspeccionar los parámetros de salida; si algún artículo no tiene stock, abortar la transacción con <code>rollBack()</code> y responder con código HTTP 400.</li>
+                    <li>Si todos los artículos fueron descontados exitosamente, insertar la venta en <code>ventas</code> y los detalles en <code>detalle_ventas</code>, confirmar con <code>commit()</code> y responder con código 201.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    En caso de fallo en el tercer artículo de una compra, los dos primeros no deben quedar descontados en la base de datos (atomicidad ACID garantizada).
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1039,12 +1353,38 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.5 Controlador <code>EnvioController.php</code> (Actualización GPS y Tracking)</span>
+                <span class="task-title">5.5 Controlador de Envíos y Tracking GPS (<code>src/controllers/EnvioController.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/controllers/EnvioController.php</span></div>
               </div>
-              <p class="task-desc">
-                Endpoints para asignar chofer, cambiar estado del despacho y registrar latitud/longitud en tiempo real.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Servicio de actualización del estado de los paquetes y su posición geográfica en ruta.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Permite consultar un envío por su guía de seguimiento única y actualizar periódicamente las coordenadas GPS
+                    y el estado del despacho reportado por el teléfono móvil del repartidor.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Método <code>consultarPorGuia</code>: Buscar en <code>EnvioModel</code> vinculando los datos de la venta y retornar el estado actual y coordenadas para el mapa.</li>
+                    <li>Método <code>actualizarUbicacionGps</code>: Recibir el ID del envío, la latitud, longitud y estado del paquete, actualizando el registro en la base de datos.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Al consultar el envío por su número de guía, deben reflejarse las últimas coordenadas enviadas desde el dispositivo móvil.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1055,12 +1395,37 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">5.6 Controlador <code>ReportesController.php</code> (Consultas Analíticas)</span>
+                <span class="task-title">5.6 Controlador de Reportes y Analítica (<code>src/controllers/ReportesController.php</code>)</span>
                 <div class="task-tags"><span class="tag tag-file">Data/src/controllers/ReportesController.php</span></div>
               </div>
-              <p class="task-desc">
-                Ejecutar los 4 procedimientos de reportes y devolver datos estructurados para los gráficos del frontend.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Controlador que despacha los resultados de los procedimientos analíticos hacia la capa de negocio.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Ejecuta mediante PDO las llamadas a los Stored Procedures de reportes (stock crítico, ventas por período, rendimiento de envíos y top prendas) y devuelve las colecciones de datos en formato JSON.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Implementar un método por cada uno de los 4 reportes obligatorios.</li>
+                    <li>Obtener la conexión PDO, preparar la sentencia <code>CALL</code> del procedimiento correspondiente, capturar todos los registros con <code>fetchAll(PDO::FETCH_ASSOC)</code> y retornar código 200 con el arreglo JSON.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Cada endpoint de reporte debe responder con datos numéricos limpios listos para alimentar gráficos de barras, pastel y líneas.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1090,29 +1455,40 @@ $container->get('eloquent');</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">6.1 Levantar y Verificar Contenedores <code>db</code> y <code>webdatos</code></span>
+                <span class="task-title">6.1 Orquestación y Levantamiento con Docker Compose</span>
                 <div class="task-tags">
                   <span class="tag tag-file">docker-compose.yml</span>
                   <span class="tag tag-rubric">Docker Compose</span>
                 </div>
               </div>
-              <p class="task-desc">
-                Ejecutar <code>docker compose up -d db webdatos</code> y verificar con <code>docker compose logs -f webdatos</code>
-                que Apache y PHP arranquen sin advertencias ni errores de conexión a la base de datos.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Comandos de Verificación Docker</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Ejecución coordinada del microservicio de base de datos MySQL y el microservicio de datos en contenedores aislados.
+                  </p>
                 </div>
-                <pre># Levantar base de datos y microservicio Data
-docker compose up -d --build db webdatos
-
-# Verificar estado de los contenedores
-docker compose ps
-
-# Comprobar inicialización de scripts.sql en MySQL
-docker compose logs db | grep "ready for connections"</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Inicia el contenedor de base de datos ejecutando automáticamente el script <code>db_dump/scripts.sql</code> en el primer arranque
+                    e inicia el contenedor web de datos montando los volúmenes de desarrollo.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Ejecutar en la terminal el comando de levantamiento en segundo plano indicando los servicios de datos y base de datos.</li>
+                    <li>Revisar los registros de log del contenedor para confirmar que Apache y MySQL hayan arrancado sin errores.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Ambos contenedores deben figurar en estado saludable y en ejecución continua.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -1125,12 +1501,37 @@ docker compose logs db | grep "ready for connections"</pre>
             <div class="task-content">
               <div class="task-header">
                 <span class="task-title">6.2 Comprobar Persistencia de Datos en Volúmenes</span>
-                <div class="task-tags"><span class="tag tag-rubric">Persistencia 10%</span></div>
+                <div class="task-tags"><span class="tag tag-rubric">Persistencia BD 10%</span></div>
               </div>
-              <p class="task-desc">
-                Verificar que al reiniciar el contenedor con <code>docker compose down</code> y <code>docker compose up -d</code>,
-                los registros insertados permanezcan intactos gracias al volumen montado en <code>./mysql:/var/lib/mysql</code>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Validación del almacenamiento persistente de datos fuera del ciclo de vida volátil del contenedor.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Garantiza que toda información registrada en la tienda de ropa se conserve en el disco del anfitrión mediante el volumen montado en <code>./mysql:/var/lib/mysql</code>.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Registrar nuevas prendas o variantes en la base de datos.</li>
+                    <li>Detener y destruir los contenedores mediante el comando de apagado de Docker Compose.</li>
+                    <li>Volver a levantar los contenedores y verificar que los registros creados sigan presentes.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    No debe haber pérdida de datos tras apagar o reiniciar los contenedores.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1144,23 +1545,34 @@ docker compose logs db | grep "ready for connections"</pre>
                 <span class="task-title">6.3 Batería de Pruebas de Endpoints con curl / Postman (Puerto 8080)</span>
                 <div class="task-tags"><span class="tag tag-rubric">API REST 20%</span></div>
               </div>
-              <p class="task-desc">
-                Validar respuestas con códigos 200 (OK), 201 (Created), 404 (Not Found) y 405 (Method Not Allowed)
-                con cabecera <code>Content-Type: application/json; charset=utf-8</code>.
-              </p>
-              <div class="code-wrapper">
-                <div class="code-header">
-                  <span>Pruebas Rápidas con curl</span>
-                  <button class="copy-btn">Copiar</button>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Verificación funcional de las respuestas HTTP y contratos de datos de la capa.
+                  </p>
                 </div>
-                <pre># 1. Probar listado de prendas con paginación
-curl -i http://localhost:8080/prendas/filter/0/10
-
-# 2. Probar búsqueda de variante por código de barras
-curl -i http://localhost:8080/inventario/barcode/CAM-AZU-M-001
-
-# 3. Probar respuesta 404 estandarizada en JSON
-curl -i http://localhost:8080/ruta-inexistente</pre>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Comprueba que las rutas respondan con los códigos de estado HTTP correctos (200, 201, 400, 404, 405) y cabecera <code>application/json</code>.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Enviar peticiones GET hacia la ruta de paginación de prendas comprobando el retorno de registros.</li>
+                    <li>Enviar peticiones GET buscando una variante por su código de barras.</li>
+                    <li>Enviar peticiones hacia rutas inexistentes comprobando que se emita la respuesta 404 en formato JSON.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    Todas las respuestas deben ser JSON válidos sin advertencias de PHP ni fragmentos HTML no deseados.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -1172,13 +1584,39 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
             </div>
             <div class="task-content">
               <div class="task-header">
-                <span class="task-title">6.4 Auditoría contra Rúbrica UCR IF0009</span>
+                <span class="task-title">6.4 Auditoría de Cumplimiento de la Rúbrica UCR</span>
                 <div class="task-tags"><span class="tag tag-critical">Evaluación 30%</span></div>
               </div>
-              <p class="task-desc">
-                Verificar el cumplimiento total del rubro de <strong>Diseño y Persistencia de BD (10%)</strong> y
-                la mitad del rubro de <strong>API REST / Back-end (20%)</strong>.
-              </p>
+
+              <div class="guide-box">
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-es">¿Qué es?</span>
+                  <p class="guide-text">
+                    Lista de verificación de conformidad académica según los criterios ponderados del curso IF0009.
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-que-hace">¿Qué hace?</span>
+                  <p class="guide-text">
+                    Garantiza la obtención de la puntuación máxima en los rubros de Diseño y Persistencia de Base de Datos (10%),
+                    soporte de API REST con paginación y manejo de errores (20%) y orquestación con Docker (10%).
+                  </p>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-como">¿Cómo implementarlo?</span>
+                  <ol class="guide-list">
+                    <li>Verificar que el modelo relacional esté completamente normalizado con llaves foráneas e índices.</li>
+                    <li>Verificar la presencia de seeders con datos iniciales para demostración.</li>
+                    <li>Verificar que el procedimiento almacenado atómico y los 4 reportes funcionen sin fallas.</li>
+                  </ol>
+                </div>
+                <div class="guide-section">
+                  <span class="guide-badge badge-criterios">Criterios de Verificación</span>
+                  <p class="guide-text">
+                    El proyecto cumple cabalmente con cada punto exigido en las especificaciones del curso.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1189,10 +1627,10 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
     <section id="endpoints" class="section-card">
       <h2 class="section-title">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
-        3. Matriz de Endpoints Internos de Data (Puerto 8080)
+        3. Especificación de Endpoints Internos de Data (Puerto 8080)
       </h2>
       <p style="color:var(--text-muted); margin-bottom:16px;">
-        Estos endpoints son consumidos exclusivamente por el microservicio <code>Business</code> a través de GuzzleHttp:
+        Esta tabla define los contratos de comunicación que el estudiante debe implementar en los controladores y rutas de Data:
       </p>
 
       <table class="styled-table">
@@ -1200,7 +1638,8 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
           <tr>
             <th>Método</th>
             <th>Ruta Interna</th>
-            <th>Descripción del Recurso</th>
+            <th>Descripción Funcional</th>
+            <th>Parámetros Esperados</th>
             <th>Códigos HTTP</th>
           </tr>
         </thead>
@@ -1209,73 +1648,99 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/usuarios/email/{email}</code></td>
             <td>Obtiene datos de usuario, rol y password_hash para autenticación</td>
-            <td><code>200, 404</code></td>
+            <td>Correo en la URL</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/prendas/filter/{offset}/{limit}</code></td>
             <td>Lista catálogo de prendas con soporte para paginación y filtros</td>
-            <td><code>200</code></td>
+            <td>Offset y Limit numéricos</td>
+            <td>200</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/prendas/{id}</code></td>
-            <td>Obtiene prenda por ID con todas sus variantes de tallas y colores</td>
-            <td><code>200, 404</code></td>
+            <td>Obtiene una prenda con todas sus variantes de tallas y colores</td>
+            <td>ID numérico de la prenda</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-post">POST</span></td>
             <td><code>/prendas</code></td>
-            <td>Crea una nueva prenda y sus variantes iniciales de stock</td>
-            <td><code>201, 500</code></td>
+            <td>Crea una nueva prenda y sus variantes de stock iniciales</td>
+            <td>Objeto JSON con datos de prenda y arreglo de variantes</td>
+            <td>201, 500</td>
           </tr>
           <tr>
             <td><span class="badge-method method-put">PUT</span></td>
             <td><code>/prendas/{id}</code></td>
-            <td>Actualiza datos generales de una prenda existente</td>
-            <td><code>200, 404</code></td>
+            <td>Actualiza datos generales o precios de una prenda existente</td>
+            <td>ID en URL y campos a modificar en JSON</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-delete">DELETE</span></td>
             <td><code>/prendas/{id}</code></td>
             <td>Baja lógica de una prenda (establece activo = 0)</td>
-            <td><code>200, 404</code></td>
+            <td>ID en URL</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/inventario/barcode/{codigo}</code></td>
             <td>Búsqueda de variante por código de barras para escáner móvil</td>
-            <td><code>200, 404</code></td>
+            <td>Código alfanumérico en URL</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-post">POST</span></td>
             <td><code>/ventas/procesar</code></td>
-            <td>Ejecuta Stored Procedure <code>sp_descontar_stock_venta</code> y registra venta</td>
-            <td><code>201, 400, 500</code></td>
+            <td>Ejecuta Stored Procedure de descuento y registra la venta</td>
+            <td>JSON con cliente, usuario, items y método de pago</td>
+            <td>201, 400, 500</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/envios/{guia}</code></td>
             <td>Consulta de seguimiento y ubicación geográfica de un paquete</td>
-            <td><code>200, 404</code></td>
+            <td>Guía de rastreo en URL</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-put">PUT</span></td>
             <td><code>/envios/{id}/gps</code></td>
-            <td>Actualiza latitud, longitud y estado del envío reportado desde móvil</td>
-            <td><code>200, 404</code></td>
+            <td>Actualiza latitud, longitud y estado del envío desde el móvil</td>
+            <td>ID en URL, latitud, longitud y estado en JSON</td>
+            <td>200, 404</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/reportes/stock-critico</code></td>
             <td>Retorna variantes con existencias menores o iguales al umbral mínimo</td>
-            <td><code>200</code></td>
+            <td>Ninguno</td>
+            <td>200</td>
+          </tr>
+          <tr>
+            <td><span class="badge-method method-get">GET</span></td>
+            <td><code>/reportes/ventas-periodo</code></td>
+            <td>Agrupa ventas por fechas, categorías y métodos de pago</td>
+            <td>Parámetros de consulta fecha_inicio y fecha_fin</td>
+            <td>200</td>
+          </tr>
+          <tr>
+            <td><span class="badge-method method-get">GET</span></td>
+            <td><code>/reportes/rendimiento-envios</code></td>
+            <td>Estadísticas de paquetes a tiempo vs demorados</td>
+            <td>Ninguno</td>
+            <td>200</td>
           </tr>
           <tr>
             <td><span class="badge-method method-get">GET</span></td>
             <td><code>/reportes/top-prendas</code></td>
             <td>Retorna las prendas y tallas con mayor volumen de venta</td>
-            <td><code>200</code></td>
+            <td>Límite opcional de registros</td>
+            <td>200</td>
           </tr>
         </tbody>
       </table>
@@ -1287,10 +1752,10 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
         4. Alineación con la Rúbrica Oficial UCR (IF0009)
       </h2>
-      <ul style="padding-left:20px; line-height:1.8; color:#334155;">
-        <li><strong>Diseño y Persistencia de BD (10%):</strong> Base de datos relacional normalizada, uso de llaves primarias/foráneas, índices en campos de búsqueda frecuente (SKU, código de barras) y procedimientos almacenados (<code>sp_descontar_stock_venta</code>).</li>
-        <li><strong>API REST / Back-end (20%):</strong> Arquitectura en capas limpia, uso estricto de verbos HTTP, códigos de estado adecuados y soporte nativo de paginación con <code>offset</code> y <code>limit</code>.</li>
-        <li><strong>Dockerización y Despliegue (10%):</strong> Orquestación multicontenedor con <code>docker-compose up -d</code>, aislamiento en red interna y uso de Docker Secrets para la contraseña de MySQL.</li>
+      <ul class="guide-list">
+        <li><strong>Diseño y Persistencia de BD (10%):</strong> Base de datos relacional normalizada, uso estricto de llaves primarias/foráneas, índices en campos de búsqueda intensiva (SKU, código de barras) y procedimientos almacenados atómicos con control transaccional.</li>
+        <li><strong>API REST / Back-end (20%):</strong> Arquitectura en capas limpia, uso riguroso de verbos HTTP, códigos de estado estandarizados y soporte nativo de paginación con offset y limit.</li>
+        <li><strong>Dockerización y Despliegue (10%):</strong> Orquestación multicontenedor con <code>docker compose up -d</code>, aislamiento en red interna y uso de Docker Secrets para la contraseña de MySQL.</li>
       </ul>
     </section>
 
@@ -1309,4 +1774,4 @@ curl -i http://localhost:8080/ruta-inexistente</pre>
 </html>`;
 
 fs.writeFileSync(path.join(__dirname, '../docs/guia_data.html'), htmlContent, 'utf8');
-console.log('docs/guia_data.html generated successfully.');
+console.log('docs/guia_data.html generated without code successfully.');
