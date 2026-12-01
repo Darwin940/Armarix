@@ -52,6 +52,7 @@ CREATE TABLE usuarios (
   apellidos     VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,            -- bcrypt (60 chars) cabe de sobra
+  tk_ref        VARCHAR(512) NULL,                -- refresh token JWT
   activo        TINYINT(1)   NOT NULL DEFAULT 1,
   created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -71,12 +72,9 @@ INSERT INTO roles (nombre, descripcion) VALUES
   ('Despachador',   'Gestiona y reparte envíos (app móvil)'),
   ('Cliente',       'Comprador final');
 
--- Usuario administrador por defecto.
--- IMPORTANTE: reemplaza el hash. Genera uno real con bcrypt, por ejemplo en PHP:
---   php -r "echo password_hash('TuClaveSegura', PASSWORD_BCRYPT);"
--- (no guardes la contraseña en texto plano en ningún lado)
+-- Usuario administrador por defecto (clave: Admin123*)
 INSERT INTO usuarios (rol_id, nombre, apellidos, email, password_hash) VALUES
-  (1, 'Admin', 'Armarix', 'admin@armarix.test', '<<PEGAR_AQUI_HASH_BCRYPT>>');
+  (1, 'Admin', 'Armarix', 'admin@armarix.test', '$2y$12$AJs9t3fpI6BTumaFFtQUfeSE9ro7cPbWbY./vqdYtPWs0PIKm3Me2');
 
 -- =====================================================================
 -- 2.2 MÓDULO DE CATÁLOGO E INVENTARIO DE ROPA
