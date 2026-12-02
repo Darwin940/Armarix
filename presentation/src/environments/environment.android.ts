@@ -1,3 +1,3 @@
 export const environment = {
-  servidor: 'http://127.0.0.1:9090/api'
+  servidor: 'https://webnegocio-production.up.railway.app/api'
 };
