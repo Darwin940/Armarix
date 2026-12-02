@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\controllers;
+
+use App\Services\DataService;
+use App\Validators\CategoriaValidator;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+
+final class Categorias
+{
+    public function __construct(private ContainerInterface $container) {}
+
+    public function read(Request $request, Response $response, array $args): Response
+    {
+        if (isset($args['id'])) {
+            $idErrors = (new CategoriaValidator())->validateId($args['id']);
+            if ($idErrors !== []) {
+                return $this->json($response, ['errors' => $idErrors], 422);
+            }
+        }
+
+        try {
+            $path = isset($args['id']) ? 'categorias/' . rawurlencode((string) $args['id']) : 'categorias';
+            $upstream = $this->container->get(DataService::class)->get($path);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function filter(Request $request, Response $response, array $args): Response
+    {
+        try {
+            $path = 'categorias/filter/' . rawurlencode((string) $args['offset']) . '/' . rawurlencode((string) $args['limit']);
+            $upstream = $this->container->get(DataService::class)->get($path, $request->getQueryParams());
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function create(Request $request, Response $response, array $args): Response
+    {
+        $data = json_decode($this->readBody($request), true);
+        if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
+            return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido.']], 422);
+        }
+
+        $errors = (new CategoriaValidator())->validateCreate($data);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        $body = json_encode($this->normalize($data), JSON_THROW_ON_ERROR);
+
+        try {
+            $upstream = $this->container->get(DataService::class)->post('categorias', $body);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function update(Request $request, Response $response, array $args): Response
+    {
+        $validator = new CategoriaValidator();
+        $id = $args['id'] ?? null;
+        $idErrors = $validator->validateId($id);
+        if ($idErrors !== []) {
+            return $this->json($response, ['errors' => $idErrors], 422);
+        }
+
+        $data = json_decode($this->readBody($request), true);
+        if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
+            return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido.']], 422);
+        }
+
+        $errors = $validator->validateUpdate($data);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        $body = json_encode($this->normalize($data), JSON_THROW_ON_ERROR);
+
+        try {
+            $upstream = $this->container->get(DataService::class)->put('categorias/' . rawurlencode((string) $id), $body);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        $id = $args['id'] ?? null;
+        $idErrors = (new CategoriaValidator())->validateId($id);
+        if ($idErrors !== []) {
+            return $this->json($response, ['errors' => $idErrors], 422);
+        }
+
+        try {
+            $upstream = $this->container->get(DataService::class)->delete('categorias/' . rawurlencode((string) $id));
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    private function readBody(Request $request): string
+    {
+        $request->getBody()->rewind();
+        return (string) $request->getBody();
+    }
+
+    private function normalize(array $data): array
+    {
+        if (isset($data['nombre']) && is_string($data['nombre'])) {
+            $data['nombre'] = trim($data['nombre']);
+        }
+        if (isset($data['descripcion']) && is_string($data['descripcion'])) {
+            $data['descripcion'] = trim($data['descripcion']);
+            if ($data['descripcion'] === '') {
+                $data['descripcion'] = null;
+            }
+        }
+
+        return $data;
+    }
+
+    private function proxyResponse(Response $response, Response $upstream): Response
+    {
+        $response->getBody()->write((string) $upstream->getBody());
+        return $response
+            ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
+            ->withStatus($upstream->getStatusCode());
+    }
+
+    private function json(Response $response, array $payload, int $status): Response
+    {
+        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        return $response
+            ->withHeader('Content-Type', 'application/json; charset=utf-8')
+            ->withStatus($status);
+    }
+}

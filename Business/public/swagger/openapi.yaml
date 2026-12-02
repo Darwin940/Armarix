@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  title: Armarix API — Capa de Negocio
+  version: 1.0.0
+  description: API REST administrativa de Armarix (autenticación JWT, catálogo, inventario de variantes, envíos y reportes).
+servers:
+  - url: http://localhost:9090
+    description: Servidor local Docker (Business)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: admin@armarix.test }
+        password: { type: string, example: Admin123# }
+    TokenResponse:
+      type: object
+      properties:
+        token: { type: string }
+        tkRef: { type: string }
+    UsuarioInput:
+      type: object
+      required: [rol_id, nombre, apellidos, email, password]
+      properties:
+        rol_id: { type: integer, example: 2 }
+        nombre: { type: string, example: Maria }
+        apellidos: { type: string, example: Solis Mora }
+        email: { type: string, format: email, example: maria@armarix.test }
+        password: { type: string, example: Clave123# }
+        activo: { type: integer, enum: [0, 1] }
+    CategoriaInput:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, example: Chaquetas }
+        descripcion: { type: string, nullable: true, example: Chaquetas impermeables y casuales }
+    PrendaInput:
+      type: object
+      required: [categoria_id, codigo_estilo, nombre, precio_costo, precio_venta]
+      properties:
+        categoria_id: { type: integer, example: 1 }
+        codigo_estilo: { type: string, example: CAM-OX-010 }
+        nombre: { type: string, example: Camisa Lino Casual }
+        descripcion: { type: string, nullable: true }
+        marca: { type: string, nullable: true, example: Armarix }
+        genero: { type: string, enum: [Hombre, Mujer, Unisex, Infantil], default: Unisex }
+        precio_costo: { type: number, example: 9000 }
+        precio_venta: { type: number, example: 19500 }
+        imagen_url: { type: string, nullable: true }
+    InventarioInput:
+      type: object
+      required: [prenda_id, sku, codigo_barras, talla, color]
+      properties:
+        prenda_id: { type: integer, example: 1 }
+        sku: { type: string, example: CAM-OX-010-M-AZ }
+        codigo_barras: { type: string, example: "7501000000999" }
+        talla: { type: string, example: M }
+        color: { type: string, example: Azul }
+        stock_actual: { type: integer, example: 12 }
+        stock_minimo: { type: integer, example: 5 }
+        ubicacion: { type: string, nullable: true, example: Pasillo A2 }
+    EnvioInput:
+      type: object
+      required: [guia_rastreo, destinatario, direccion_destino]
+      properties:
+        guia_rastreo: { type: string, example: ARM-2026-0099 }
+        destinatario: { type: string, example: Jose Perez }
+        telefono: { type: string, nullable: true, example: 8888-1234 }
+        direccion_destino: { type: string, example: San Jose, Escazu }
+        estado: { type: string, enum: [En_Preparacion, Recolectado, En_Ruta, Entregado, Devuelto] }
+        fecha_estimada_entrega: { type: string, nullable: true, example: "2026-12-10 17:00:00" }
+        fecha_entrega: { type: string, nullable: true, example: "2026-12-10 15:30:00" }
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/login:
+    post:
+      tags: [Autenticación]
+      security: []
+      summary: Iniciar sesión y obtener JWT + refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Tokens emitidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { description: Credenciales inválidas }
+        '422': { description: Datos inválidos }
+  /api/auth/refresh-session/{id}:
+    patch:
+      tags: [Autenticación]
+      security: []
+      summary: Renovar tokens con tkRef
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Nuevos tokens emitidos }
+        '401': { description: Token de refresco inválido }
+  /api/auth/logout/{id}:
+    delete:
+      tags: [Autenticación]
+      security: []
+      summary: Cerrar sesión revocando tkRef
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Sesión cerrada }
+
+  /api/usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios (Rol Administrador)
+      responses: { '200': { description: Lista de usuarios }, '403': { description: Sin permisos } }
+    post:
+      tags: [Usuarios]
+      summary: Crear usuario (Rol Administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioInput' }
+      responses: { '201': { description: Usuario creado }, '422': { description: Error de validación } }
+  /api/usuarios/filter/{offset}/{limit}:
+    get:
+      tags: [Usuarios]
+      summary: Filtrar y paginar usuarios
+      parameters:
+        - { name: offset, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: path, required: true, schema: { type: integer } }
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: email, in: query, schema: { type: string } }
+      responses: { '200': { description: Resultado paginado } }
+  /api/usuarios/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Obtener usuario por ID
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Usuario encontrado } }
+    put:
+      tags: [Usuarios]
+      summary: Actualizar usuario
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Usuario actualizado } }
+    delete:
+      tags: [Usuarios]
+      summary: Eliminar usuario
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Usuario eliminado } }
+
+  /api/categorias:
+    get:
+      tags: [Categorías]
+      summary: Listar categorías (Admin, Gestor de Inventario)
+      responses: { '200': { description: Lista de categorías } }
+    post:
+      tags: [Categorías]
+      summary: Crear categoría
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoriaInput' }
+      responses: { '201': { description: Categoría creada }, '422': { description: Error de validación } }
+  /api/categorias/filter/{offset}/{limit}:
+    get:
+      tags: [Categorías]
+      summary: Filtrar y paginar categorías
+      parameters:
+        - { name: offset, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: path, required: true, schema: { type: integer } }
+        - { name: nombre, in: query, schema: { type: string } }
+      responses: { '200': { description: Resultado paginado } }
+  /api/categorias/{id}:
+    get:
+      tags: [Categorías]
+      summary: Obtener categoría por ID
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Categoría } }
+    put:
+      tags: [Categorías]
+      summary: Actualizar categoría
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizada } }
+    delete:
+      tags: [Categorías]
+      summary: Eliminar categoría
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Eliminada } }
+
+  /api/prendas:
+    get:
+      tags: [Prendas]
+      summary: Listar prendas (Admin, Gestor de Inventario)
+      responses: { '200': { description: Lista de prendas } }
+    post:
+      tags: [Prendas]
+      summary: Crear prenda (valida precio_venta > precio_costo)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrendaInput' }
+      responses: { '201': { description: Prenda creada }, '422': { description: Error de validación } }
+  /api/prendas/filter/{offset}/{limit}:
+    get:
+      tags: [Prendas]
+      summary: Filtrar y paginar prendas
+      parameters:
+        - { name: offset, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: path, required: true, schema: { type: integer } }
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: codigo_estilo, in: query, schema: { type: string } }
+        - { name: genero, in: query, schema: { type: string } }
+      responses: { '200': { description: Resultado paginado } }
+  /api/prendas/{id}:
+    get:
+      tags: [Prendas]
+      summary: Obtener prenda por ID
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Prenda } }
+    put:
+      tags: [Prendas]
+      summary: Actualizar prenda
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizada } }
+    delete:
+      tags: [Prendas]
+      summary: Baja lógica de prenda
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Baja lógica aplicada } }
+
+  /api/inventario:
+    get:
+      tags: [Inventario]
+      summary: Listar variantes de inventario
+      responses: { '200': { description: Lista de variantes } }
+    post:
+      tags: [Inventario]
+      summary: Crear variante de inventario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InventarioInput' }
+      responses: { '201': { description: Variante creada }, '422': { description: Error de validación } }
+  /api/inventario/barcode/{codigo}:
+    get:
+      tags: [Inventario]
+      summary: Consultar variante por código de barras
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Variante encontrada }, '404': { description: No encontrada } }
+  /api/inventario/prenda/{id}:
+    get:
+      tags: [Inventario]
+      summary: Consultar variantes de una prenda
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Variantes de la prenda } }
+  /api/inventario/filter/{offset}/{limit}:
+    get:
+      tags: [Inventario]
+      summary: Filtrar y paginar variantes
+      parameters:
+        - { name: offset, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: path, required: true, schema: { type: integer } }
+      responses: { '200': { description: Resultado paginado } }
+  /api/inventario/{id}:
+    get:
+      tags: [Inventario]
+      summary: Obtener variante por ID
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Variante } }
+    put:
+      tags: [Inventario]
+      summary: Actualizar variante
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizada } }
+    delete:
+      tags: [Inventario]
+      summary: Eliminar variante
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Eliminada } }
+
+  /api/envios:
+    get:
+      tags: [Envíos]
+      summary: Listar envíos (Admin, Despachador)
+      responses: { '200': { description: Lista de envíos } }
+    post:
+      tags: [Envíos]
+      summary: Crear envío
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnvioInput' }
+      responses: { '201': { description: Envío creado }, '422': { description: Error de validación } }
+  /api/envios/tracking/{guia}:
+    get:
+      tags: [Envíos]
+      security: []
+      summary: Rastreo público por guía
+      parameters: [{ name: guia, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Estado del envío }, '404': { description: Guía no encontrada } }
+  /api/envios/filter/{offset}/{limit}:
+    get:
+      tags: [Envíos]
+      summary: Filtrar y paginar envíos
+      parameters:
+        - { name: offset, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: path, required: true, schema: { type: integer } }
+      responses: { '200': { description: Resultado paginado } }
+  /api/envios/{id}:
+    get:
+      tags: [Envíos]
+      summary: Obtener envío por ID
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Envío } }
+    put:
+      tags: [Envíos]
+      summary: Actualizar envío
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Actualizado } }
+    delete:
+      tags: [Envíos]
+      summary: Eliminar envío
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Eliminado } }
+
+  /api/reportes/stock-critico:
+    get:
+      tags: [Reportes]
+      summary: Reporte 1 — Variantes con stock menor o igual al mínimo
+      responses: { '200': { description: Lista de variantes críticas } }
+  /api/reportes/rendimiento-envios:
+    get:
+      tags: [Reportes]
+      summary: Reporte 2 — Indicadores de entregas a tiempo vs demoradas
+      responses: { '200': { description: Métricas de rendimiento } }
+  /api/reportes/inventario-categoria:
+    get:
+      tags: [Reportes]
+      summary: Reporte 3 — Inventario y valorización agrupada por categoría
+      responses: { '200': { description: Resumen por categoría } }
+  /api/reportes/envios-estado:
+    get:
+      tags: [Reportes]
+      summary: Reporte 4 — Distribución de envíos por estado
+      responses: { '200': { description: Totales y porcentajes por estado } }
