@@ -26,8 +26,8 @@ for ($i = 0; $i < 6; $i++) {
     try {
         $pdo = new PDO($dsn, $user, $pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4',
         ]);
+        $pdo->exec('SET NAMES utf8mb4');
         break;
     } catch (Throwable $e) {
         fwrite(STDERR, "Esperando MySQL ({$host}:{$port})... intento " . ($i + 1) . "\n");
@@ -65,15 +65,12 @@ foreach ($lines as $rawLine) {
         $delimiter = $m[1];
         continue;
     }
-    if (preg_match('/^(DROP\s+DATABASE|CREATE\s+DATABASE|USE\s+)/i', $trimmed)) {
-        continue;
-    }
 
     $buffer .= $rawLine . "\n";
     if (str_ends_with(rtrim($buffer), $delimiter)) {
         $stmt = trim(substr(rtrim($buffer), 0, -strlen($delimiter)));
         $buffer = '';
-        if ($stmt !== '') {
+        if ($stmt !== '' && !preg_match('/^(DROP\s+DATABASE|CREATE\s+DATABASE|USE\s+)/i', $stmt)) {
             $pdo->exec($stmt);
         }
     }
