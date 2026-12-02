@@ -1,0 +1,122 @@
+@startuml Armarix_ER_y_Componentes
+
+' ====================================================================
+' 1. MODELO ENTIDAD-RELACION (amarix_db)
+' ====================================================================
+package "Base de Datos Relacional (amarix_db - MySQL 9.7)" {
+  entity "roles" as roles {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * nombre : VARCHAR(50) <<UQ>>
+    descripcion : VARCHAR(255)
+  }
+
+  entity "usuarios" as usuarios {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * rol_id : INT UNSIGNED <<FK>>
+    * nombre : VARCHAR(100)
+    * apellidos : VARCHAR(100)
+    * email : VARCHAR(150) <<UQ>>
+    * password_hash : VARCHAR(255)
+    tk_ref : VARCHAR(512)
+    * activo : TINYINT(1)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  entity "categorias" as categorias {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * nombre : VARCHAR(80) <<UQ>>
+    descripcion : VARCHAR(255)
+  }
+
+  entity "prendas" as prendas {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * categoria_id : INT UNSIGNED <<FK>>
+    * codigo_estilo : VARCHAR(40) <<UQ>>
+    * nombre : VARCHAR(150)
+    descripcion : TEXT
+    marca : VARCHAR(80)
+    * genero : ENUM
+    * precio_costo : DECIMAL(10,2)
+    * precio_venta : DECIMAL(10,2)
+    imagen_url : VARCHAR(255)
+    * activo : TINYINT(1)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  entity "inventario_variantes" as variantes {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * prenda_id : INT UNSIGNED <<FK>>
+    * sku : VARCHAR(50) <<UQ>>
+    * codigo_barras : VARCHAR(50) <<UQ>>
+    * talla : VARCHAR(10)
+    * color : VARCHAR(40)
+    * stock_actual : INT
+    * stock_minimo : INT
+    ubicacion : VARCHAR(60)
+  }
+
+  entity "envios" as envios {
+    * id : INT UNSIGNED <<PK>>
+    --
+    * guia_rastreo : VARCHAR(40) <<UQ>>
+    * destinatario : VARCHAR(150)
+    telefono : VARCHAR(30)
+    * direccion_destino : VARCHAR(255)
+    * estado : ENUM
+    fecha_estimada_entrega : DATETIME
+    fecha_entrega : DATETIME
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  roles ||--o{ usuarios : "asigna"
+  categorias ||--o{ prendas : "clasifica"
+  prendas ||--o{ variantes : "tiene"
+}
+
+' ====================================================================
+' 2. DIAGRAMA DE COMPONENTES (4 CAPAS DOCKER)
+' ====================================================================
+package "Arquitectura de Componentes (Docker Compose)" {
+  node "webpresentacion (:4300 / :4200)" {
+    [Angular 22 SPA + Material] as SPA
+    [Capacitor Android + Camera] as Mobile
+    [Nginx Reverse Proxy (/api)] as Nginx
+  }
+
+  node "webnegocio (:9090)" {
+    [Slim 4 API Gateway + CORS] as BizApp
+    [JWT Auth + RoleMiddleware RBAC] as BizAuth
+    [Respect/Validation v3] as BizVal
+    [DataService (Guzzle)] as BizClient
+    [Swagger / OpenAPI 3.0] as Swagger
+  }
+
+  node "webdatos (:8080)" {
+    [Slim 4 Data API] as DataApp
+    [Eloquent ORM + PDO] as DataORM
+  }
+
+  database "db (:3307)" {
+    [MySQL 9.7 (amarix_db + 4 SPs)] as MySQL
+  }
+
+  SPA --> Nginx : HTTP
+  Mobile --> BizApp : HTTP + Bearer JWT
+  Nginx --> BizApp : /api/*
+  BizApp --> BizAuth
+  BizAuth --> BizVal
+  BizVal --> BizClient
+  BizClient --> DataApp : HTTP interno (webdatos:80)
+  DataApp --> DataORM
+  DataORM --> MySQL : TCP 3306
+}
+
+@enduml
