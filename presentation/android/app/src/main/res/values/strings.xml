@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Armarix</string>
+    <string name="title_activity_main">Armarix</string>
+    <string name="package_name">com.armarix.app</string>
+    <string name="custom_url_scheme">com.armarix.app</string>
+</resources>

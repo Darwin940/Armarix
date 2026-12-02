@@ -1,0 +1,77 @@
+<section>
+  <mat-toolbar class="header">
+    <div class="flex items-center gap-3">
+      <button
+        matIconButton
+        class="botonMenu"
+        (click)="sidenav.toggle()"
+        [matTooltip]="sidenav.opened ? 'Cerrar menú' : 'Abrir menú'"
+        matTooltipPosition="right"
+        [disabled]="!authService.sesionActiva()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="font-semibold text-lg tracking-tight">Armarix</span>
+    </div>
+
+    <div class="flex items-center">
+      <button mat-icon-button [matMenuTriggerFor]="menu" class="botonMenu" aria-label="Cuenta">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+    </div>
+
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item [routerLink]="['/login']" [hidden]="authService.sesionActiva()">
+        Iniciar sesión
+      </button>
+      <button mat-menu-item (click)="loggout()" [hidden]="!authService.sesionActiva()">
+        Cerrar sesión
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+
+  <mat-sidenav-container class="container">
+    <mat-sidenav
+      #sidenav
+      class="sidenav"
+      [mode]="isMobile() ? 'over' : 'side'"
+      [opened]="authService.sesionActiva() && !isMobile()"
+    >
+      <div class="px-3 pb-3 mb-3 border-b border-slate-200">
+        <div class="text-xs text-slate-500 mb-0.5">Usuario activo</div>
+        <div class="text-sm font-medium text-slate-800 truncate">
+          {{ authService.userActualS().email || 'Usuario' }}
+        </div>
+      </div>
+
+      <mat-nav-list class="flex flex-col gap-1">
+        @for (item of menuItems(); track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="nav-active"
+            (click)="isMobile() && sidenav.close()"
+            class="rounded-lg!"
+          >
+            <span class="flex items-center gap-3">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </span>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <main class="p-6 md:p-8 max-w-7xl mx-auto">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <mat-toolbar class="footer">
+    <span class="text-xs font-normal">
+      2026 Armarix. Todos los derechos reservados.
+    </span>
+  </mat-toolbar>
+</section>

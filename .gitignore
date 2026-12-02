@@ -1,2 +1,10 @@
 db_password.txt
 mysql/
+**/vendor/
+**/.phpunit.cache/
+**/node_modules/
+**/.angular/
+**/dist/
+**/android/.gradle/
+**/android/app/build/
+.idea/

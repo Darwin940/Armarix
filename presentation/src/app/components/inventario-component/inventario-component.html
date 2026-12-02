@@ -1,0 +1,137 @@
+<div class="flex flex-col gap-6">
+  <h1 class="text-2xl font-semibold text-slate-800 m-0">Inventario de Variantes</h1>
+
+  <mat-expansion-panel
+    [expanded]="panelFilterState()"
+    hideToggle
+    (opened)="panelFilterState.set(true)"
+    (closed)="panelFilterState.set(false); onFilterClose()"
+    class="bg-white! shadow-xs!"
+  >
+    <mat-expansion-panel-header class="px-5!">
+      <mat-panel-title class="font-medium text-slate-700">
+        Filtros y búsqueda por código de barras
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+    <div class="flex flex-wrap items-center gap-4 pt-3 px-2">
+      <mat-form-field appearance="outline">
+        <mat-label>SKU</mat-label>
+        <input matInput [formField]="frmFilter.sku" (input)="onFilterChange()" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Código de barras</mat-label>
+        <input matInput [formField]="frmFilter.codigo_barras" (input)="onFilterChange()" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Talla</mat-label>
+        <input matInput [formField]="frmFilter.talla" (input)="onFilterChange()" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Color</mat-label>
+        <input matInput [formField]="frmFilter.color" (input)="onFilterChange()" />
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="onBuscarBarcode()" class="mb-5!">
+        <mat-icon>qr_code_scanner</mat-icon>
+        Buscar código
+      </button>
+    </div>
+  </mat-expansion-panel>
+
+  <div>
+    <div class="overflow-x-auto bg-white rounded-lg shadow-xs">
+      <table mat-table [dataSource]="dataSource()" class="w-full">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let v">{{ v.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sku">
+          <th mat-header-cell *matHeaderCellDef>SKU</th>
+          <td mat-cell *matCellDef="let v">{{ v.sku }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="codigo_barras">
+          <th mat-header-cell *matHeaderCellDef>Código de barras</th>
+          <td mat-cell *matCellDef="let v">{{ v.codigo_barras }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="talla">
+          <th mat-header-cell *matHeaderCellDef>Talla</th>
+          <td mat-cell *matCellDef="let v">{{ v.talla }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="color">
+          <th mat-header-cell *matHeaderCellDef>Color</th>
+          <td mat-cell *matCellDef="let v">{{ v.color }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="stock_actual">
+          <th mat-header-cell *matHeaderCellDef>Stock</th>
+          <td mat-cell *matCellDef="let v">{{ v.stock_actual }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="stock_minimo">
+          <th mat-header-cell *matHeaderCellDef>Mínimo</th>
+          <td mat-cell *matCellDef="let v">{{ v.stock_minimo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="botonera">
+          <th mat-header-cell *matHeaderCellDef style="text-align: center">
+            <button
+              (click)="onCreate()"
+              class="inline-flex items-center justify-center text-white bg-blue-700 hover:bg-blue-800 rounded-lg px-6 py-1.5 cursor-pointer"
+              aria-label="Nueva variante"
+            >
+              <mat-icon>add</mat-icon>
+            </button>
+          </th>
+          <td mat-cell *matCellDef="let v">
+            <div class="flex gap-2 justify-center">
+              <button
+                (click)="onInfo(v.id)"
+                class="flex items-center text-white bg-blue-700 hover:bg-blue-800 rounded-lg px-2.5 py-1.5 cursor-pointer"
+                aria-label="Ver detalles"
+              >
+                <mat-icon>info</mat-icon>
+              </button>
+              <button
+                (click)="onEdit(v.id)"
+                class="flex items-center text-white bg-amber-500 hover:bg-amber-600 rounded-lg px-2.5 py-1.5 cursor-pointer"
+                aria-label="Editar"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                (click)="onDelete(v.id)"
+                class="flex items-center text-white bg-red-600 hover:bg-red-700 rounded-lg px-2.5 py-1.5 cursor-pointer"
+                aria-label="Eliminar"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    @if (inventarioResource.isLoading()) {
+      <p class="mt-4 text-sm text-slate-500">Cargando...</p>
+    } @else if (dataSource().length === 0) {
+      <p class="mt-4 text-sm text-slate-500">No hay variantes registradas.</p>
+    }
+
+    <div class="flex justify-end gap-3 mt-4">
+      <button mat-stroked-button class="bg-white!" (click)="toggleFilterPanel()">
+        <mat-icon>filter_list</mat-icon>
+        {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+      </button>
+      <button mat-flat-button (click)="onPrint()">
+        <mat-icon>print</mat-icon>
+        Imprimir
+      </button>
+    </div>
+  </div>
+</div>

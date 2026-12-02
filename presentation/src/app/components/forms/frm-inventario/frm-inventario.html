@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-divider></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmInventario" [formRoot]="frmInventario" class="grid gap-3 py-2">
+    <fieldset [disabled]="isInfo" class="contents">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>ID Prenda</mat-label>
+          <input matInput type="number" [formField]="frmInventario.prenda_id" />
+          @if (frmInventario.prenda_id().touched() && frmInventario.prenda_id().invalid()) {
+            @for (error of frmInventario.prenda_id().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>SKU</mat-label>
+          <input matInput placeholder="CAM-OX-001-M-AZ" [formField]="frmInventario.sku" />
+          @if (frmInventario.sku().touched() && frmInventario.sku().invalid()) {
+            @for (error of frmInventario.sku().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Código de barras</mat-label>
+        <input matInput [formField]="frmInventario.codigo_barras" />
+        @if (frmInventario.codigo_barras().touched() && frmInventario.codigo_barras().invalid()) {
+          @for (error of frmInventario.codigo_barras().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Talla</mat-label>
+          <input matInput placeholder="S, M, L, XL" [formField]="frmInventario.talla" />
+          @if (frmInventario.talla().touched() && frmInventario.talla().invalid()) {
+            @for (error of frmInventario.talla().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Color</mat-label>
+          <input matInput [formField]="frmInventario.color" />
+          @if (frmInventario.color().touched() && frmInventario.color().invalid()) {
+            @for (error of frmInventario.color().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Stock actual</mat-label>
+          <input matInput type="number" [formField]="frmInventario.stock_actual" />
+          @if (frmInventario.stock_actual().touched() && frmInventario.stock_actual().invalid()) {
+            @for (error of frmInventario.stock_actual().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Stock mínimo</mat-label>
+          <input matInput type="number" [formField]="frmInventario.stock_minimo" />
+          @if (frmInventario.stock_minimo().touched() && frmInventario.stock_minimo().invalid()) {
+            @for (error of frmInventario.stock_minimo().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Ubicación</mat-label>
+        <input matInput placeholder="Estante A1" [formField]="frmInventario.ubicacion" />
+      </mat-form-field>
+    </fieldset>
+  </form>
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">
+    {{ isInfo ? 'Cerrar' : 'Cancelar' }}
+  </button>
+  @if (!isInfo) {
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      form="frmInventario"
+      [disabled]="frmInventario().invalid()"
+    >
+      Guardar
+    </button>
+  }
+</mat-dialog-actions>

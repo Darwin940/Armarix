@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-divider></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmEnvio" [formRoot]="frmEnvio" class="grid gap-3 py-2">
+    <fieldset [disabled]="isInfo" class="contents">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Guía de rastreo</mat-label>
+          <input matInput placeholder="ARM-2026-0001" [formField]="frmEnvio.guia_rastreo" />
+          @if (frmEnvio.guia_rastreo().touched() && frmEnvio.guia_rastreo().invalid()) {
+            @for (error of frmEnvio.guia_rastreo().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <select matNativeControl [formField]="frmEnvio.estado">
+            @for (e of estados; track e) {
+              <option [value]="e">{{ e }}</option>
+            }
+          </select>
+        </mat-form-field>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Destinatario</mat-label>
+          <input matInput [formField]="frmEnvio.destinatario" />
+          @if (frmEnvio.destinatario().touched() && frmEnvio.destinatario().invalid()) {
+            @for (error of frmEnvio.destinatario().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput placeholder="8888-1234" [formField]="frmEnvio.telefono" />
+          @if (frmEnvio.telefono().touched() && frmEnvio.telefono().invalid()) {
+            @for (error of frmEnvio.telefono().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dirección de destino</mat-label>
+        <input matInput [formField]="frmEnvio.direccion_destino" />
+        @if (frmEnvio.direccion_destino().touched() && frmEnvio.direccion_destino().invalid()) {
+          @for (error of frmEnvio.direccion_destino().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha estimada entrega</mat-label>
+          <input
+            matInput
+            placeholder="2026-12-05 18:00:00"
+            [formField]="frmEnvio.fecha_estimada_entrega"
+          />
+          @if (frmEnvio.fecha_estimada_entrega().touched() && frmEnvio.fecha_estimada_entrega().invalid()) {
+            @for (error of frmEnvio.fecha_estimada_entrega().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha entrega real</mat-label>
+          <input matInput placeholder="2026-12-05 15:30:00" [formField]="frmEnvio.fecha_entrega" />
+          @if (frmEnvio.fecha_entrega().touched() && frmEnvio.fecha_entrega().invalid()) {
+            @for (error of frmEnvio.fecha_entrega().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+    </fieldset>
+  </form>
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">
+    {{ isInfo ? 'Cerrar' : 'Cancelar' }}
+  </button>
+  @if (!isInfo) {
+    <button mat-flat-button color="primary" type="submit" form="frmEnvio" [disabled]="frmEnvio().invalid()">
+      Guardar
+    </button>
+  }
+</mat-dialog-actions>

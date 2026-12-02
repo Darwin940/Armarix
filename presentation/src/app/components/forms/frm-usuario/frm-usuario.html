@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-divider></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmUsuario" [formRoot]="frmUsuario" class="grid gap-3 py-2">
+    <fieldset [disabled]="isInfo" class="contents">
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <select matNativeControl [formField]="frmUsuario.rol_id">
+          <option value="1">Administrador</option>
+          <option value="2">Gestor de Inventario</option>
+          <option value="3">Despachador</option>
+        </select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput [formField]="frmUsuario.nombre" />
+        @if (frmUsuario.nombre().touched() && frmUsuario.nombre().invalid()) {
+          @for (error of frmUsuario.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Apellidos</mat-label>
+        <input matInput [formField]="frmUsuario.apellidos" />
+        @if (frmUsuario.apellidos().touched() && frmUsuario.apellidos().invalid()) {
+          @for (error of frmUsuario.apellidos().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Correo electrónico</mat-label>
+        <input matInput type="email" [formField]="frmUsuario.email" />
+        @if (frmUsuario.email().touched() && frmUsuario.email().invalid()) {
+          @for (error of frmUsuario.email().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      @if (!isInfo) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</mat-label>
+          <input matInput type="password" [formField]="frmUsuario.password" />
+          @if (frmUsuario.password().touched() && frmUsuario.password().invalid()) {
+            @for (error of frmUsuario.password().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      }
+
+      @if (isEditing) {
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <select matNativeControl [formField]="frmUsuario.activo">
+            <option value="1">Activo</option>
+            <option value="0">Inactivo</option>
+          </select>
+        </mat-form-field>
+      }
+    </fieldset>
+  </form>
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">
+    {{ isInfo ? 'Cerrar' : 'Cancelar' }}
+  </button>
+  @if (!isInfo) {
+    <button mat-flat-button color="primary" type="submit" form="frmUsuario" [disabled]="frmUsuario().invalid()">
+      Guardar
+    </button>
+  }
+</mat-dialog-actions>

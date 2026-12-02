@@ -1,0 +1,117 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-divider></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmPrenda" [formRoot]="frmPrenda" class="grid gap-3 py-2">
+    <fieldset [disabled]="isInfo" class="contents">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>ID Categoría</mat-label>
+          <input matInput type="number" [formField]="frmPrenda.categoria_id" />
+          @if (frmPrenda.categoria_id().touched() && frmPrenda.categoria_id().invalid()) {
+            @for (error of frmPrenda.categoria_id().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Código de estilo</mat-label>
+          <input matInput placeholder="CAM-OX-001" [formField]="frmPrenda.codigo_estilo" />
+          @if (frmPrenda.codigo_estilo().touched() && frmPrenda.codigo_estilo().invalid()) {
+            @for (error of frmPrenda.codigo_estilo().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput [formField]="frmPrenda.nombre" />
+        @if (frmPrenda.nombre().touched() && frmPrenda.nombre().invalid()) {
+          @for (error of frmPrenda.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Marca</mat-label>
+          <input matInput [formField]="frmPrenda.marca" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Género</mat-label>
+          <select matNativeControl [formField]="frmPrenda.genero">
+            @for (g of generos; track g) {
+              <option [value]="g">{{ g }}</option>
+            }
+          </select>
+        </mat-form-field>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field appearance="outline">
+          <mat-label>Precio costo</mat-label>
+          <input matInput type="number" [formField]="frmPrenda.precio_costo" />
+          @if (frmPrenda.precio_costo().touched() && frmPrenda.precio_costo().invalid()) {
+            @for (error of frmPrenda.precio_costo().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Precio venta</mat-label>
+          <input matInput type="number" [formField]="frmPrenda.precio_venta" />
+          @if (frmPrenda.precio_venta().touched() && frmPrenda.precio_venta().invalid()) {
+            @for (error of frmPrenda.precio_venta().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción</mat-label>
+        <textarea matInput rows="2" [formField]="frmPrenda.descripcion"></textarea>
+      </mat-form-field>
+
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <mat-form-field appearance="outline" class="flex-1">
+            <mat-label>URL de imagen</mat-label>
+            <input matInput [formField]="frmPrenda.imagen_url" />
+          </mat-form-field>
+          @if (!isInfo) {
+            <button mat-stroked-button type="button" (click)="onTomarFoto()" class="mb-5!">
+              <mat-icon>photo_camera</mat-icon>
+              Tomar foto
+            </button>
+          }
+        </div>
+        @if (fotoPreview()) {
+          <img
+            [src]="fotoPreview()"
+            alt="Vista previa de la prenda"
+            class="max-h-40 rounded-lg border border-slate-200 object-contain self-start"
+          />
+        }
+      </div>
+    </fieldset>
+  </form>
+</mat-dialog-content>
+
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">
+    {{ isInfo ? 'Cerrar' : 'Cancelar' }}
+  </button>
+  @if (!isInfo) {
+    <button mat-flat-button color="primary" type="submit" form="frmPrenda" [disabled]="frmPrenda().invalid()">
+      Guardar
+    </button>
+  }
+</mat-dialog-actions>

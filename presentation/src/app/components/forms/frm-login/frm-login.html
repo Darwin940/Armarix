@@ -1,0 +1,63 @@
+<form [formRoot]="frmLogin">
+  <mat-card class="overflow-hidden">
+    <div class="px-6 py-4 bg-blue-700 text-white text-center">
+      <h2 class="text-lg font-semibold m-0">Iniciar Sesión</h2>
+      <p class="text-xs text-blue-100 mt-1 mb-0">Armarix</p>
+    </div>
+
+    <mat-card-content class="px-6! pt-6! pb-2!">
+      <div class="flex flex-col gap-3">
+        <div>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Correo electrónico</mat-label>
+            <input
+              type="email"
+              matInput
+              [formField]="frmLogin.email"
+              (focus)="mostrarError.set(false)"
+            />
+          </mat-form-field>
+          @if (frmLogin.email().touched() && frmLogin.email().invalid()) {
+            @for (error of frmLogin.email().errors(); track error.kind) {
+              <mat-error class="text-xs block -mt-3 mb-2">{{ error.message }}</mat-error>
+            }
+          }
+        </div>
+
+        <div>
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Contraseña</mat-label>
+            <input
+              type="password"
+              matInput
+              [formField]="frmLogin.password"
+              (focus)="mostrarError.set(false)"
+            />
+          </mat-form-field>
+          @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
+            @for (error of frmLogin.password().errors(); track error.kind) {
+              <mat-error class="text-xs block -mt-3 mb-2">{{ error.message }}</mat-error>
+            }
+          }
+        </div>
+      </div>
+
+      @if (mostrarError()) {
+        <mat-error class="text-center block mt-2 text-sm">
+          Correo o contraseña incorrectos
+        </mat-error>
+      }
+    </mat-card-content>
+
+    <mat-card-actions class="px-6! pb-6! pt-3!">
+      <button
+        type="submit"
+        mat-flat-button
+        class="w-full py-5! bg-blue-700! text-white!"
+        [disabled]="frmLogin().invalid()"
+      >
+        Iniciar Sesión
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</form>

@@ -1,0 +1,74 @@
+<div class="flex flex-col gap-8">
+  <header>
+    <h1 class="text-2xl font-semibold text-slate-800 mb-1">Panel Administrativo</h1>
+    <p class="text-sm text-slate-600 m-0">
+      Sesión activa como <strong class="text-slate-800">{{ authService.userActualS().email }}</strong>
+    </p>
+  </header>
+
+  <!-- Dashboard de métricas -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="bg-white rounded-lg p-5 shadow-xs">
+      <div class="text-sm text-slate-500 mb-1">Prendas activas</div>
+      <div class="text-2xl font-semibold text-slate-800">{{ totalPrendas() }}</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 shadow-xs">
+      <div class="text-sm text-slate-500 mb-1">Unidades en inventario</div>
+      <div class="text-2xl font-semibold text-slate-800">{{ totalUnidades() }}</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 shadow-xs">
+      <div class="text-sm text-slate-500 mb-1">Variantes en stock crítico</div>
+      <div class="text-2xl font-semibold text-amber-600">{{ stockCritico().length }}</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 shadow-xs">
+      <div class="text-sm text-slate-500 mb-1">Envíos registrados</div>
+      <div class="text-2xl font-semibold text-slate-800">{{ totalEnvios() }}</div>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos -->
+  <section>
+    <h2 class="text-base font-semibold text-slate-700 mb-4">Accesos disponibles</h2>
+    <div class="flex flex-wrap gap-3">
+      @if (
+        authService.userActualS().rol_id === Roles.Administrador ||
+        authService.userActualS().rol_id === Roles.GestorInventario
+      ) {
+        <a mat-stroked-button routerLink="/categorias" class="py-5! px-5! bg-white!">
+          <mat-icon>category</mat-icon>
+          Categorías
+        </a>
+        <a mat-stroked-button routerLink="/prendas" class="py-5! px-5! bg-white!">
+          <mat-icon>checkroom</mat-icon>
+          Prendas
+        </a>
+        <a mat-stroked-button routerLink="/inventario" class="py-5! px-5! bg-white!">
+          <mat-icon>inventory_2</mat-icon>
+          Inventario
+        </a>
+      }
+      @if (
+        authService.userActualS().rol_id === Roles.Administrador ||
+        authService.userActualS().rol_id === Roles.Despachador
+      ) {
+        <a mat-stroked-button routerLink="/envios" class="py-5! px-5! bg-white!">
+          <mat-icon>local_shipping</mat-icon>
+          Envíos
+        </a>
+      }
+      <a mat-stroked-button routerLink="/reportes" class="py-5! px-5! bg-white!">
+        <mat-icon>assessment</mat-icon>
+        Reportes
+      </a>
+      @if (authService.userActualS().rol_id === Roles.Administrador) {
+        <a mat-stroked-button routerLink="/usuarios" class="py-5! px-5! bg-white!">
+          <mat-icon>group</mat-icon>
+          Usuarios
+        </a>
+      }
+    </div>
+  </section>
+</div>

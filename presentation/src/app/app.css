@@ -1,0 +1,92 @@
+.container {
+  position: absolute;
+  top: 64px;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  background-color: #f1f5f9;
+}
+
+.sidenav {
+  width: 236px;
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 16px 12px;
+}
+
+section {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #1d4ed8;
+  color: #ffffff;
+  z-index: 20;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  justify-content: center;
+  z-index: 20;
+}
+
+.botonMenu {
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+}
+
+.botonMenu:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.nav-active {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-radius: 8px !important;
+}
+
+:host ::ng-deep .sidenav .mat-mdc-list-item {
+  --mdc-list-list-item-one-line-container-height: 36px;
+  --mat-list-list-item-one-line-container-height: 36px;
+  height: 36px !important;
+  width: auto !important;
+  margin: 2px 8px;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+:host ::ng-deep .sidenav .mat-mdc-list-item .mdc-list-item__primary-text {
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep .sidenav .mat-mdc-list-item mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}

@@ -42,6 +42,18 @@ services:
       - 9090:80
     depends_on:
       - webdatos
+  webpresentacion:
+    container_name: web_presentacionArmarix
+    build:
+      context: ./presentation
+      dockerfile: Dockerfile
+    environment:
+      PORT: 80
+      BUSINESS_URL: http://webnegocio
+    ports:
+      - 4300:80
+    depends_on:
+      - webnegocio
 secrets:
   db_password:
     file: ./db_password.txt
