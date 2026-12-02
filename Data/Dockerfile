@@ -15,6 +15,8 @@ RUN composer install --no-interaction --prefer-dist
 
 COPY ./Data/src ./src
 COPY ./Data/public ./public
+COPY ./Data/bin ./bin
+COPY ./db_dump/scripts.sql ./db_dump/scripts.sql
 
 RUN composer dump-autoload --optimize
 
