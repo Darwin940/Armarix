@@ -1,7 +1,8 @@
 FROM php:8.5.12-apache
 WORKDIR /var/www/html
 
-RUN a2enmod rewrite actions
+RUN a2dismod mpm_event mpm_worker || true \
+    && a2enmod mpm_prefork rewrite actions
 RUN docker-php-ext-install pdo pdo_mysql mysqli
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
@@ -20,7 +21,9 @@ COPY ./db_dump/scripts.sql ./db_dump/scripts.sql
 
 RUN composer dump-autoload --optimize
 
-RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf \
+RUN rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && a2enmod mpm_prefork \
+    && sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf \
     && sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
     && echo 'variables_order = "EGPCS"' > /usr/local/etc/php/conf.d/env.ini
 
