@@ -21,3 +21,5 @@ $capsule->addConnection([
 
 $capsule->setAsGlobal();
 $capsule->bootEloquent();
+
+$container->set('eloquent', fn () => $capsule);

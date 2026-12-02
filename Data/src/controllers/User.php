@@ -31,8 +31,19 @@ class User
         if ($offset === false || $offset < 0 || $limit === false || $limit < 1 || $limit > 100) {
             return $this->json($response, ['error' => 'offset>=0 y limit 1..100'], 422);
         }
-        $total = UserModel::count();
-        $rows = UserModel::orderBy('id')->offset($offset)->limit($limit)->get()->toArray();
+        $params = $request->getQueryParams();
+        $query = UserModel::query();
+        if (!empty($params['nombre'])) {
+            $term = '%' . trim((string) $params['nombre']) . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('nombre', 'like', $term)->orWhere('apellidos', 'like', $term);
+            });
+        }
+        if (!empty($params['email'])) {
+            $query->where('email', 'like', '%' . trim((string) $params['email']) . '%');
+        }
+        $total = (clone $query)->count();
+        $rows = $query->orderBy('id')->offset($offset)->limit($limit)->get()->toArray();
         return $this->json($response, ['data' => $rows, 'pagination' => ['offset'=>$offset,'limit'=>$limit,'total'=>$total]], 200);
     }
 

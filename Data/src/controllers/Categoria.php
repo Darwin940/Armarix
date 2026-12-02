@@ -31,8 +31,13 @@ class Categoria
         if ($offset === false || $offset < 0 || $limit === false || $limit < 1 || $limit > 100) {
             return $this->json($response, ['error' => 'offset>=0 y limit 1..100'], 422);
         }
-        $total = CategoriaModel::count();
-        $rows = CategoriaModel::orderBy('nombre')->offset($offset)->limit($limit)->get()->toArray();
+        $params = $request->getQueryParams();
+        $query = CategoriaModel::query();
+        if (!empty($params['nombre'])) {
+            $query->where('nombre', 'like', '%' . trim((string) $params['nombre']) . '%');
+        }
+        $total = (clone $query)->count();
+        $rows = $query->orderBy('nombre')->offset($offset)->limit($limit)->get()->toArray();
         return $this->json($response, ['data' => $rows, 'pagination' => ['offset'=>$offset,'limit'=>$limit,'total'=>$total]], 200);
     }
 

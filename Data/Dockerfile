@@ -1,27 +1,22 @@
 FROM php:8.5.12-apache
 WORKDIR /var/www/html
 
-RUN a2enmod rewrite
-RUN a2enmod actions
+RUN a2enmod rewrite actions
 RUN docker-php-ext-install pdo pdo_mysql mysqli
 
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-php -r "if (hash_file('sha384', 'composer-setup.php') === 'c8b085408188070d5f52bcfe4ecfbee5f727afa458b2573b8eaaf77b3419b0bf2768dc67c86944da1544f06fa544fd47') { echo 'Installer verified'.PHP_EOL; } else { echo 'Installer corrupt'.PHP_EOL; unlink('composer-setup.php'); exit(1); }" && \
-php composer-setup.php && \
-php -r "unlink('composer-setup.php');" && \
-mv composer.phar /usr/local/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-COPY ./Data/composer.json .
+COPY ./Data/composer.json ./
 
-RUN apt update && apt install -y zip
-RUN apt update && apt install -y git
+RUN apt-get update && apt-get install -y --no-install-recommends zip unzip git \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN composer install
-
-RUN composer dump-autoload
+RUN composer install --no-interaction --prefer-dist
 
 COPY ./Data/src ./src
-RUN mkdir -p ./public
+COPY ./Data/public ./public
 
-RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf
-RUN sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+RUN composer dump-autoload --optimize
+
+RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf \
+    && sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf

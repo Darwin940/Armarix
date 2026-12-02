@@ -33,8 +33,11 @@ class Prenda
         }
         $params = $request->getQueryParams();
         $query = PrendaModel::query()->with('categoria');
-        if (isset($params['categoria_id'])) $query->where('categoria_id', (int)$params['categoria_id']);
-        if (isset($params['activo'])) $query->where('activo', (bool)$params['activo']);
+        if (isset($params['categoria_id']) && $params['categoria_id'] !== '') $query->where('categoria_id', (int)$params['categoria_id']);
+        if (isset($params['activo']) && $params['activo'] !== '') $query->where('activo', (bool)$params['activo']);
+        if (!empty($params['nombre'])) $query->where('nombre', 'like', '%' . trim((string)$params['nombre']) . '%');
+        if (!empty($params['codigo_estilo'])) $query->where('codigo_estilo', 'like', '%' . trim((string)$params['codigo_estilo']) . '%');
+        if (!empty($params['genero'])) $query->where('genero', 'like', '%' . trim((string)$params['genero']) . '%');
         $total = (clone $query)->count();
         $rows = $query->orderBy('nombre')->offset($offset)->limit($limit)->get()->toArray();
         return $this->json($response, ['data' => $rows, 'pagination' => ['offset'=>$offset,'limit'=>$limit,'total'=>$total]], 200);

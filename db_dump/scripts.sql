@@ -21,6 +21,8 @@ DROP PROCEDURE IF EXISTS sp_reporte_stock_critico;
 DROP PROCEDURE IF EXISTS sp_reporte_ventas_periodo;
 DROP PROCEDURE IF EXISTS sp_reporte_rendimiento_envios;
 DROP PROCEDURE IF EXISTS sp_reporte_top_prendas;
+DROP PROCEDURE IF EXISTS sp_reporte_inventario_categoria;
+DROP PROCEDURE IF EXISTS sp_reporte_envios_estado;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -39,6 +41,7 @@ CREATE TABLE usuarios (
   apellidos     VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  tk_ref        VARCHAR(512) NULL,
   activo        TINYINT(1)   NOT NULL DEFAULT 1,
   created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -57,7 +60,7 @@ INSERT INTO roles (nombre, descripcion) VALUES
   ('Despachador', 'Gestiona y controla envíos');
 
 INSERT INTO usuarios (rol_id, nombre, apellidos, email, password_hash) VALUES
-  (1, 'Admin', 'Armarix', 'admin@armarix.test', '<<PEGAR_AQUI_HASH_BCRYPT>>');
+  (1, 'Admin', 'Armarix', 'admin@armarix.test', '$2y$12$W5W9gLZRxTZWyWofzXTHQu05CPiUBAUtivOkaEV2hKzdPVNwba3QW');
 
 CREATE TABLE categorias (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -111,9 +114,26 @@ CREATE TABLE inventario_variantes (
   CONSTRAINT chk_variantes_stock CHECK (stock_actual >= 0 AND stock_minimo >= 0)
 ) ENGINE=InnoDB;
 
-INSERT INTO categorias (nombre) VALUES
-  ('Camisas'), ('Pantalones'), ('Vestidos'),
-  ('Calzado'), ('Ropa Deportiva'), ('Accesorios');
+INSERT INTO categorias (nombre, descripcion) VALUES
+  ('Camisas', 'Camisas casuales y formales'),
+  ('Pantalones', 'Pantalones de vestir y mezclilla'),
+  ('Vestidos', 'Vestidos casuales y de ocasión'),
+  ('Calzado', 'Zapatos deportivos y formales'),
+  ('Ropa Deportiva', 'Prendas para entrenamiento y deporte'),
+  ('Accesorios', 'Cinturones, gorras y complementos');
+
+INSERT INTO prendas (categoria_id, codigo_estilo, nombre, descripcion, marca, genero, precio_costo, precio_venta) VALUES
+  (1, 'CAM-OX-001', 'Camisa Oxford Slim', 'Camisa de algodón manga larga', 'Armarix', 'Hombre', 8500.00, 18900.00),
+  (2, 'PAN-CH-002', 'Pantalón Chino Clásico', 'Pantalón corte recto', 'Armarix', 'Unisex', 11000.00, 24500.00),
+  (3, 'VES-FL-003', 'Vestido Midi Floral', 'Vestido ligero de verano', 'Armarix', 'Mujer', 12500.00, 27900.00),
+  (5, 'DEP-DR-004', 'Camiseta DryFit', 'Camiseta deportiva transpirable', 'Armarix Sport', 'Unisex', 4500.00, 11500.00);
+
+INSERT INTO inventario_variantes (prenda_id, sku, codigo_barras, talla, color, stock_actual, stock_minimo, ubicacion) VALUES
+  (1, 'CAM-OX-001-S-AZ', '7501000000011', 'S', 'Azul', 3, 5, 'Pasillo A1'),
+  (1, 'CAM-OX-001-M-BL', '7501000000028', 'M', 'Blanco', 14, 5, 'Pasillo A1'),
+  (2, 'PAN-CH-002-32-BE', '7501000000035', '32', 'Beige', 2, 6, 'Pasillo B2'),
+  (3, 'VES-FL-003-M-RO', '7501000000042', 'M', 'Rojo', 9, 4, 'Pasillo C1'),
+  (4, 'DEP-DR-004-L-NE', '7501000000059', 'L', 'Negro', 4, 8, 'Pasillo D3');
 
 CREATE TABLE envios (
   id                     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -131,6 +151,12 @@ CREATE TABLE envios (
   PRIMARY KEY (id),
   UNIQUE KEY uq_envios_guia (guia_rastreo)
 ) ENGINE=InnoDB;
+
+INSERT INTO envios (guia_rastreo, destinatario, telefono, direccion_destino, estado, fecha_estimada_entrega, fecha_entrega, created_at) VALUES
+  ('ARM-2026-0001', 'Carlos Mora', '8811-2233', 'San José, Montes de Oca, San Pedro', 'Entregado', '2026-11-25 17:00:00', '2026-11-25 14:30:00', '2026-11-24 08:30:00'),
+  ('ARM-2026-0002', 'Laura Jiménez', '8822-3344', 'Heredia, Belén, San Antonio', 'Entregado', '2026-11-26 12:00:00', '2026-11-26 16:00:00', '2026-11-24 10:00:00'),
+  ('ARM-2026-0003', 'Andrés Rojas', '8833-4455', 'Alajuela Centro, 200m norte del parque', 'En_Ruta', '2026-12-03 18:00:00', NULL, '2026-11-30 09:00:00'),
+  ('ARM-2026-0004', 'Sofía Vargas', '8844-5566', 'Cartago, Tres Ríos, Residencial Este', 'En_Preparacion', '2026-12-04 16:00:00', NULL, '2026-12-01 08:00:00');
 
 DELIMITER $$
 
@@ -171,6 +197,32 @@ BEGIN
    WHERE estado = 'Entregado'
      AND fecha_entrega IS NOT NULL
      AND fecha_estimada_entrega IS NOT NULL;
+END$$
+
+CREATE PROCEDURE sp_reporte_inventario_categoria()
+BEGIN
+  SELECT c.id                                   AS categoria_id,
+         c.nombre                               AS categoria,
+         COUNT(DISTINCT p.id)                   AS total_prendas,
+         COUNT(v.id)                            AS total_variantes,
+         COALESCE(SUM(v.stock_actual), 0)       AS unidades_stock,
+         ROUND(COALESCE(SUM(v.stock_actual * p.precio_costo), 0), 2) AS valor_costo,
+         ROUND(COALESCE(SUM(v.stock_actual * p.precio_venta), 0), 2) AS valor_venta
+    FROM categorias c
+    LEFT JOIN prendas p              ON p.categoria_id = c.id AND p.activo = 1
+    LEFT JOIN inventario_variantes v ON v.prenda_id = p.id
+   GROUP BY c.id, c.nombre
+   ORDER BY unidades_stock DESC, c.nombre;
+END$$
+
+CREATE PROCEDURE sp_reporte_envios_estado()
+BEGIN
+  SELECT estado,
+         COUNT(*) AS cantidad,
+         ROUND(100 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM envios), 0), 2) AS porcentaje
+    FROM envios
+   GROUP BY estado
+   ORDER BY cantidad DESC, estado;
 END$$
 
 DELIMITER ;
