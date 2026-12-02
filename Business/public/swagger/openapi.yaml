@@ -4,6 +4,8 @@ info:
   version: 1.0.0
   description: API REST administrativa de Armarix (autenticación JWT, catálogo, inventario de variantes, envíos y reportes).
 servers:
+  - url: /
+    description: Servidor actual
   - url: http://localhost:9090
     description: Servidor local Docker (Business)
 components:

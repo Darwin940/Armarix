@@ -29,9 +29,10 @@ $app->addBodyParsingMiddleware();
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/routes.php';
 
+$jwtKey = $_ENV['KEY'] ?? (getenv('KEY') ?: '');
 $app->add(new JwtAuthentication(
     new Options(isSecure: false),
-    new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
+    new FirebaseDecoder(new Secret($jwtKey, 'HS256')),
     [new RequestPathRule(
         ['/'],
         ['/api/auth', '/api/envios/tracking', '/api/envio/tracking', '/swagger']
@@ -77,13 +78,11 @@ $app->options('/{routes:.+}', function (Request $request, Response $response, ar
 
 $app->add(function (Request $request, RequestHandlerInterface $handler) use ($app): Response {
     $origin = $request->getHeaderLine('Origin');
-    $allowedOrigins = array_map('trim', explode(
-        ',',
-        $_ENV['CORS_ALLOWED_ORIGINS']
-            ?? $_ENV['CORS_ALLOWED_ORIGIN']
-            ?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
-    ));
-    $isAllowed = $origin !== '' && in_array($origin, $allowedOrigins, true);
+    $corsRaw = $_ENV['CORS_ALLOWED_ORIGINS']
+        ?? $_ENV['CORS_ALLOWED_ORIGIN']
+        ?? (getenv('CORS_ALLOWED_ORIGINS') ?: (getenv('CORS_ALLOWED_ORIGIN') ?: 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'));
+    $allowedOrigins = array_map('trim', explode(',', $corsRaw));
+    $isAllowed = $origin !== '' && (in_array('*', $allowedOrigins, true) || in_array($origin, $allowedOrigins, true));
 
     if ($request->getMethod() === 'OPTIONS') {
         $response = $app->getResponseFactory()->createResponse(204);

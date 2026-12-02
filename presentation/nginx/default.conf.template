@@ -6,7 +6,7 @@ server {
     root  /usr/share/nginx/html;
     index index.html;
 
-    resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=30s;
     set $business ${BUSINESS_URL};
 
     location /api/ {
